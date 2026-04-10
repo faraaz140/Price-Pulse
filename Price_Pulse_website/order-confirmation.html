@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Placed - Price Pulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="order-confirmation.css">
+    <script src="order-confirmation.js" defer></script>
+</head>
+<body>
+    <header class="confirm-topbar">
+        <a href="index.html" class="confirm-brand" aria-label="Go to home page">
+            <img src="logo.png" alt="Price Pulse logo">
+        </a>
+        <a href="basket.html" class="topbar-basket-link" id="topbar-basket-link">Basket <span id="topbar-basket-count">0</span></a>
+    </header>
+
+    <main class="confirm-shell">
+        <section class="confirm-card">
+            <div class="confirm-badge">Order Placed</div>
+            <h1>Your order has been placed successfully.</h1>
+            <p class="confirm-sub">Thank you for your purchase. We are getting your order ready for dispatch.</p>
+
+            <div class="confirm-grid">
+                <article class="confirm-block">
+                    <h2>Order Details</h2>
+                    <p><strong>Order ID:</strong> <span id="confirm-order-id">-</span></p>
+                    <p><strong>Product:</strong> <span id="confirm-product">-</span></p>
+                    <p><strong>Size:</strong> <span id="confirm-size">-</span></p>
+                    <p><strong>Total:</strong> <span id="confirm-total">-</span></p>
+                </article>
+
+                <article class="confirm-block">
+                    <h2>Shipping Address</h2>
+                    <p id="confirm-full-name">-</p>
+                    <p id="confirm-address-1">-</p>
+                    <p id="confirm-address-2" class="optional-line"></p>
+                    <p>
+                        <span id="confirm-city">-</span>,
+                        <span id="confirm-town">-</span>
+                    </p>
+                    <p><span id="confirm-postcode">-</span></p>
+                    <p><span id="confirm-country">-</span></p>
+                </article>
+            </div>
+
+            <div class="confirm-email-note">
+                <p>An email has been sent to <strong id="confirm-email">your email address</strong> to confirm your order.</p>
+            </div>
+
+            <div class="confirm-actions">
+                <button id="track-order-btn" type="button">Track Your Order</button>
+                <a href="index.html" class="back-home-link">Continue Shopping</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

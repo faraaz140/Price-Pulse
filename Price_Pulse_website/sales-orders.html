@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Sales &amp; Orders</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="sales-orders.css">
+    <script src="seller-messages.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='seller-dashboard.html'">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item" onclick="window.location.href='my-listings.html'">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item" onclick="window.location.href='add-new-listing.html'">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item" onclick="window.location.href='market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge">3</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='analytics.html'">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item" onclick="window.location.href='payouts.html'">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge">3</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>Sales &amp; Orders</h2>
+                <p>Track your completed sales and manage orders</p>
+            </div>
+
+            <!-- Stat strips -->
+            <div class="so-stats">
+                <div class="so-stat-strip">
+                    <span class="so-stat-number">4</span>
+                    <span class="so-stat-label">Total Sales</span>
+                </div>
+                <div class="so-stat-strip">
+                    <span class="so-stat-number green">4</span>
+                    <span class="so-stat-label">Payment Completed</span>
+                </div>
+                <div class="so-stat-strip">
+                    <span class="so-stat-number blue">1</span>
+                    <span class="so-stat-label">Shipped</span>
+                </div>
+                <div class="so-stat-strip">
+                    <span class="so-stat-number purple">3</span>
+                    <span class="so-stat-label">Delivered</span>
+                </div>
+            </div>
+
+            <!-- Orders table -->
+            <div class="so-table-wrap">
+                <table class="so-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Sneaker</th>
+                            <th>Buyer</th>
+                            <th>Sale Price</th>
+                            <th>Size</th>
+                            <th>Date Sold</th>
+                            <th>Shipping</th>
+                            <th>Payment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="order-id">ORD-2026-001234</td>
+                            <td>
+                                <div class="sneaker-cell">
+                                    <img class="sneaker-thumb" src="yeezy.jpg" alt="Yeezy Boost 350 V2 Onyx">
+                                    <span class="sneaker-name">Yeezy Boost 350 V2 Onyx</span>
+                                </div>
+                            </td>
+                            <td class="buyer-name">John Smith</td>
+                            <td class="sale-price">£195</td>
+                            <td>10.5</td>
+                            <td class="date-cell">10/03/2026</td>
+                            <td><span class="ship-badge delivered">Delivered</span></td>
+                            <td><span class="pay-badge completed">Completed</span></td>
+                            <td>
+                                <div class="actions-cell">
+                                    <button class="action-icon" title="View"><i class="bi bi-eye"></i></button>
+                                    <button class="action-icon" title="Message"><i class="bi bi-chat-square-dots"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="order-id">ORD-2026-001198</td>
+                            <td>
+                                <div class="sneaker-cell">
+                                    <img class="sneaker-thumb" src="air-jordan-4-retro.png" alt="Air Jordan 4 Retro Military Black">
+                                    <span class="sneaker-name">Air Jordan 4 Retro Military Black</span>
+                                </div>
+                            </td>
+                            <td class="buyer-name">Sarah Johnson</td>
+                            <td class="sale-price">£285</td>
+                            <td>8</td>
+                            <td class="date-cell">08/03/2026</td>
+                            <td><span class="ship-badge shipped">Shipped</span></td>
+                            <td><span class="pay-badge completed">Completed</span></td>
+                            <td>
+                                <div class="actions-cell">
+                                    <button class="action-icon" title="View"><i class="bi bi-eye"></i></button>
+                                    <button class="action-icon" title="Print"><i class="bi bi-printer"></i></button>
+                                    <button class="action-icon" title="Message"><i class="bi bi-chat-square-dots"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="order-id">ORD-2026-001145</td>
+                            <td>
+                                <div class="sneaker-cell">
+                                    <img class="sneaker-thumb" src="dunk-low.jpg" alt="Dunk Low Panda">
+                                    <span class="sneaker-name">Dunk Low Panda</span>
+                                </div>
+                            </td>
+                            <td class="buyer-name">Michael Chen</td>
+                            <td class="sale-price">£145</td>
+                            <td>11</td>
+                            <td class="date-cell">05/03/2026</td>
+                            <td><span class="ship-badge delivered">Delivered</span></td>
+                            <td><span class="pay-badge completed">Completed</span></td>
+                            <td>
+                                <div class="actions-cell">
+                                    <button class="action-icon" title="View"><i class="bi bi-eye"></i></button>
+                                    <button class="action-icon" title="Message"><i class="bi bi-chat-square-dots"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="order-id">ORD-2026-001089</td>
+                            <td>
+                                <div class="sneaker-cell">
+                                    <img class="sneaker-thumb" src="jordan 1 barely orange.jfif" alt="Jordan 1 Retro High Chicago">
+                                    <span class="sneaker-name">Jordan 1 Retro High Chicago</span>
+                                </div>
+                            </td>
+                            <td class="buyer-name">Emily Davis</td>
+                            <td class="sale-price">£312</td>
+                            <td>7</td>
+                            <td class="date-cell">02/03/2026</td>
+                            <td><span class="ship-badge delivered">Delivered</span></td>
+                            <td><span class="pay-badge completed">Completed</span></td>
+                            <td>
+                                <div class="actions-cell">
+                                    <button class="action-icon" title="View"><i class="bi bi-eye"></i></button>
+                                    <button class="action-icon" title="Message"><i class="bi bi-chat-square-dots"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        if (localStorage.getItem('userRole') !== 'seller') {
+            window.location.href = 'login.html';
+        }
+
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

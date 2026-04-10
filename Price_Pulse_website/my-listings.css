@@ -1,0 +1,205 @@
+/* ── TOOLBAR ── */
+.listings-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.listings-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #1a1e2a;
+    border: 1px solid #252a38;
+    border-radius: 8px;
+    padding: 10px 16px;
+}
+
+.listings-search i { color: #8891aa; font-size: 0.9rem; flex-shrink: 0; }
+
+.listings-search input {
+    background: none;
+    border: none;
+    outline: none;
+    color: #e4e6ee;
+    font-family: inherit;
+    font-size: 0.83rem;
+    width: 100%;
+}
+
+.listings-search input::placeholder { color: #8891aa; }
+
+.listings-filter {
+    background: #1a1e2a;
+    border: 1px solid #252a38;
+    border-radius: 8px;
+    color: #e4e6ee;
+    font-family: inherit;
+    font-size: 0.8rem;
+    padding: 10px 14px;
+    cursor: pointer;
+    outline: none;
+    appearance: auto;
+}
+
+/* ── STAT STRIPS ── */
+.listings-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.stat-strip {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: #8891aa;
+}
+
+/* ── TABLE ── */
+.listings-table-wrap {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    overflow: auto;
+}
+
+.listings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.listings-table thead tr {
+    border-bottom: 1px solid #1e2230;
+}
+
+.listings-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #8891aa;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.listings-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #1a1e2a;
+    color: #e4e6ee;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.listings-table tbody tr:last-child td { border-bottom: none; }
+
+.listings-table tbody tr:hover td { background: #161a24; }
+
+/* ── SNEAKER CELL ── */
+.sneaker-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sneaker-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #1a1e2a;
+    flex-shrink: 0;
+}
+
+.sneaker-name {
+    font-weight: 600;
+    color: #e4e6ee;
+    font-size: 0.83rem;
+}
+
+.sneaker-sub {
+    font-size: 0.72rem;
+    color: #8891aa;
+    margin-top: 2px;
+}
+
+/* ── BADGE: CONDITION ── */
+.cond-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.cond-new     { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.cond-likenew { background: rgba(59,130,246,0.15);  color: #60a5fa; }
+.cond-used    { background: rgba(249,115,22,0.15);  color: #fb923c; }
+
+/* ── PRICE / MARKET ── */
+.price-cell   { font-weight: 700; color: #fff; }
+
+.market-cell  { display: flex; flex-direction: column; gap: 2px; }
+
+.diff-up   { font-size: 0.7rem; color: #22c55e; }
+.diff-down { font-size: 0.7rem; color: #f87171; }
+
+/* ── BADGE: STATUS ── */
+.status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.status-active { background: rgba(34,197,94,0.15); color: #22c55e; }
+.status-sold   { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.status-paused { background: rgba(156,163,175,0.15); color: #9ca3af; }
+
+/* ── DATE ── */
+.date-cell { color: #8891aa; font-size: 0.78rem; }
+
+/* ── ACTION ICONS ── */
+.actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.action-icon {
+    width: 30px;
+    height: 30px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: #8891aa;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+}
+
+.action-icon:hover { background: #1a1e2a; color: #e4e6ee; }
+
+.action-delete:hover { color: #f87171; }

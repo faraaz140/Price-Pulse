@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Add New Listing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="add-new-listing.css">
+    <script src="seller-messages.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='seller-dashboard.html'">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item" onclick="window.location.href='my-listings.html'">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item" onclick="window.location.href='sales-orders.html'">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item" onclick="window.location.href='market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge">3</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='analytics.html'">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item" onclick="window.location.href='payouts.html'">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge">3</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>Add New Listing</h2>
+                <p>List a new sneaker for sale on the marketplace</p>
+            </div>
+
+            <form class="listing-form" id="listing-form" novalidate>
+
+                <!-- Basic Information -->
+                <div class="form-card">
+                    <h3 class="form-card-title">Basic Information</h3>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Brand <span class="req">*</span></label>
+                            <select class="form-input" id="field-brand" required>
+                                <option value="" disabled selected>Select Brand</option>
+                                <option>Nike</option>
+                                <option>Adidas</option>
+                                <option>New Balance</option>
+                                <option>Converse</option>
+                                <option>Puma</option>
+                                <option>Reebok</option>
+                                <option>Vans</option>
+                                <option>Jordan</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Model <span class="req">*</span></label>
+                            <input class="form-input" id="field-model" type="text" placeholder="e.g. Jordan 1 Retro High" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Colorway <span class="req">*</span></label>
+                            <input class="form-input" id="field-colorway" type="text" placeholder="e.g. Chicago Lost & Found" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Size <span class="req">*</span></label>
+                            <select class="form-input" id="field-size" required>
+                                <option value="" disabled selected>Select Size</option>
+                                <option>3</option><option>3.5</option><option>4</option><option>4.5</option>
+                                <option>5</option><option>5.5</option><option>6</option><option>6.5</option>
+                                <option>7</option><option>7.5</option><option>8</option><option>8.5</option>
+                                <option>9</option><option>9.5</option><option>10</option><option>10.5</option>
+                                <option>11</option><option>11.5</option><option>12</option><option>13</option>
+                                <option>14</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Condition <span class="req">*</span></label>
+                            <select class="form-input" id="field-condition" required>
+                                <option value="New">New</option>
+                                <option value="Like New">Like New</option>
+                                <option value="Lightly Used">Lightly Used</option>
+                                <option value="Used">Used</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quantity <span class="req">*</span></label>
+                            <input class="form-input" id="field-qty" type="number" min="1" value="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input form-textarea" id="field-desc" placeholder="Describe the condition and any additional details..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Pricing -->
+                <div class="form-card">
+                    <h3 class="form-card-title">Pricing</h3>
+
+                    <div class="pricing-grid">
+                        <div class="form-group">
+                            <label class="form-label">Listing Price (£) <span class="req">*</span></label>
+                            <input class="form-input" id="field-price" type="number" min="0" step="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="market-suggestions">
+                            <div class="mkt-title">Market Price Suggestions</div>
+                            <div class="mkt-row">
+                                <span class="mkt-label">Lowest Listing:</span>
+                                <span class="mkt-value">£285</span>
+                            </div>
+                            <div class="mkt-row">
+                                <span class="mkt-label">Highest Bid:</span>
+                                <span class="mkt-value">£270</span>
+                            </div>
+                            <div class="mkt-row">
+                                <span class="mkt-label">Average Market:</span>
+                                <span class="mkt-value mkt-green">£278</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="market-confidence-panel">
+                        <div class="market-confidence-header">
+                            <div>
+                                <p class="market-confidence-kicker">Market Intelligence</p>
+                                <h4 class="market-confidence-title">Predicted Price Range (Next 30 Days)</h4>
+                                <p class="market-confidence-copy">This gives sellers a quick confidence band before they publish a listing.</p>
+                            </div>
+                            <div class="market-confidence-tabs" aria-label="Prediction view selector">
+                                <button type="button" class="market-confidence-tab">Historical</button>
+                                <button type="button" class="market-confidence-tab active">Predicted</button>
+                            </div>
+                        </div>
+
+                        <div class="market-confidence-range-card">
+                            <div class="confidence-range-track">
+                                <div class="confidence-range-bar"></div>
+                                <span class="confidence-range-marker low"></span>
+                                <span class="confidence-range-marker target"></span>
+                                <span class="confidence-range-marker high"></span>
+
+                                <div class="confidence-range-point low">
+                                    <strong class="range-value-low">£255</strong>
+                                    <span>Low</span>
+                                </div>
+                                <div class="confidence-range-point target">
+                                    <strong class="range-value-target">£278</strong>
+                                    <span>Target</span>
+                                </div>
+                                <div class="confidence-range-point high">
+                                    <strong class="range-value-high">£301</strong>
+                                    <span>High</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pricing-recommendation-card">
+                            <div class="pricing-recommendation-icon">£</div>
+                            <div class="pricing-recommendation-body">
+                                <h5>Pricing Recommendation</h5>
+                                <p class="pricing-recommendation-copy">
+                                    Based on market analysis, we recommend listing between
+                                    <span class="highlight-low">£255</span> and <span class="highlight-high">£301</span>.
+                                </p>
+                                <div class="recommendation-target-row">
+                                    <span class="recommendation-target-badge">Target: £278</span>
+                                    <span class="recommendation-target-note">This is sitting close to the current market average.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="confidence-range-metrics">
+                            <div class="confidence-metric-card">
+                                <label>Market Confidence</label>
+                                <div class="confidence-meter-row">
+                                    <div class="confidence-meter">
+                                        <div class="confidence-meter-fill"></div>
+                                    </div>
+                                    <span class="confidence-meter-value">78%</span>
+                                </div>
+                            </div>
+                            <div class="confidence-metric-card">
+                                <label>Avg Days to Sell</label>
+                                <div class="days-to-sell-value">12-18</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Images -->
+                <div class="form-card">
+                    <h3 class="form-card-title">Upload Images</h3>
+
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" accept="image/png, image/jpeg" multiple hidden>
+                        <i class="bi bi-upload upload-icon"></i>
+                        <p class="upload-cta">Click to upload or drag and drop</p>
+                        <p class="upload-hint">PNG, JPG up to 10MB (Minimum 3 images)</p>
+                        <div class="upload-preview" id="upload-preview"></div>
+                    </div>
+                </div>
+
+                <!-- Submit buttons -->
+                <div class="form-actions">
+                    <button type="button" class="btn-draft" id="btn-draft">Save Draft</button>
+                    <button type="submit" class="btn-publish">Publish Listing</button>
+                </div>
+
+            </form>
+
+        </main>
+    </div>
+
+    <script>
+        // Guard: seller only
+        if (localStorage.getItem('userRole') !== 'seller') {
+            window.location.href = 'login.html';
+        }
+
+        // Populate user info
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+
+        // ── Upload zone ──
+        const zone      = document.getElementById('upload-zone');
+        const fileInput = document.getElementById('file-input');
+        const preview   = document.getElementById('upload-preview');
+
+        zone.addEventListener('click', e => {
+            if (e.target.closest('.upload-preview')) return;
+            fileInput.click();
+        });
+
+        zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+        zone.addEventListener('dragleave', ()  => zone.classList.remove('drag-over'));
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            addFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', () => addFiles(fileInput.files));
+
+        const listingPriceInput = document.getElementById('field-price');
+        const conditionSelect = document.getElementById('field-condition');
+        const averageMarketEl = document.querySelector('.mkt-green');
+        const listingConfidencePanel = document.querySelector('.market-confidence-panel');
+
+        function clamp(value, min, max) {
+            return Math.min(Math.max(value, min), max);
+        }
+
+        function parseMoney(text) {
+            return parseFloat(String(text || '').replace(/[^0-9.]/g, '')) || 0;
+        }
+
+        function formatMoney(value) {
+            return '£' + Number(value || 0).toFixed(0);
+        }
+
+        function updateListingConfidencePanel() {
+            if (!listingConfidencePanel) return;
+
+            const conditionMultiplierMap = {
+                'New': 1,
+                'Like New': 0.97,
+                'Lightly Used': 0.9,
+                'Used': 0.82
+            };
+
+            const averageMarket = parseMoney(averageMarketEl?.textContent) || 278;
+            const enteredPrice = parseFloat(listingPriceInput.value);
+            const selectedCondition = conditionSelect.value || 'New';
+            const conditionMultiplier = conditionMultiplierMap[selectedCondition] || 1;
+            const targetPrice = averageMarket * conditionMultiplier;
+            const spreadPct = selectedCondition === 'New' ? 0.09 : selectedCondition === 'Like New' ? 0.1 : selectedCondition === 'Lightly Used' ? 0.12 : 0.15;
+            const lowPrice = targetPrice * (1 - spreadPct);
+            const highPrice = targetPrice * (1 + spreadPct);
+            const livePrice = Number.isFinite(enteredPrice) && enteredPrice > 0 ? enteredPrice : targetPrice;
+            const distancePct = Math.abs(livePrice - targetPrice) / Math.max(targetPrice, 1) * 100;
+            const confidenceScore = Math.round(clamp(91 - (spreadPct * 100) - (distancePct * 1.6), 52, 91));
+
+            let lowDays = 12;
+            let highDays = 18;
+            let note = 'This is sitting close to the current market average.';
+
+            if (livePrice > highPrice) {
+                lowDays = 20;
+                highDays = 29;
+                note = 'Your asking price is above the suggested band, so sell-through could be slower.';
+            } else if (livePrice < lowPrice) {
+                lowDays = 7;
+                highDays = 12;
+                note = 'Your asking price is below the suggested band, which should help it move faster.';
+            } else if (livePrice > targetPrice) {
+                lowDays = 14;
+                highDays = 21;
+                note = 'You are pricing slightly above target, which still looks realistic for this condition.';
+            }
+
+            const leftPad = 4;
+            const rightPad = 96;
+            const targetPct = leftPad + (((targetPrice - lowPrice) / Math.max(highPrice - lowPrice, 1)) * (rightPad - leftPad));
+
+            [
+                ['.confidence-range-marker.low', leftPad],
+                ['.confidence-range-marker.target', targetPct],
+                ['.confidence-range-marker.high', rightPad],
+                ['.confidence-range-point.low', leftPad],
+                ['.confidence-range-point.target', targetPct],
+                ['.confidence-range-point.high', rightPad]
+            ].forEach(([selector, pct]) => {
+                const element = listingConfidencePanel.querySelector(selector);
+                if (element) element.style.left = pct + '%';
+            });
+
+            const lowValue = listingConfidencePanel.querySelector('.range-value-low');
+            const targetValue = listingConfidencePanel.querySelector('.range-value-target');
+            const highValue = listingConfidencePanel.querySelector('.range-value-high');
+            const recommendationLow = listingConfidencePanel.querySelector('.highlight-low');
+            const recommendationHigh = listingConfidencePanel.querySelector('.highlight-high');
+            const targetBadge = listingConfidencePanel.querySelector('.recommendation-target-badge');
+            const targetNote = listingConfidencePanel.querySelector('.recommendation-target-note');
+            const meterFill = listingConfidencePanel.querySelector('.confidence-meter-fill');
+            const meterValue = listingConfidencePanel.querySelector('.confidence-meter-value');
+            const daysToSell = listingConfidencePanel.querySelector('.days-to-sell-value');
+
+            if (lowValue) lowValue.textContent = formatMoney(lowPrice);
+            if (targetValue) targetValue.textContent = formatMoney(targetPrice);
+            if (highValue) highValue.textContent = formatMoney(highPrice);
+            if (recommendationLow) recommendationLow.textContent = formatMoney(lowPrice);
+            if (recommendationHigh) recommendationHigh.textContent = formatMoney(highPrice);
+            if (targetBadge) targetBadge.textContent = 'Target: ' + formatMoney(targetPrice);
+            if (targetNote) targetNote.textContent = note;
+            if (meterFill) meterFill.style.width = confidenceScore + '%';
+            if (meterValue) meterValue.textContent = confidenceScore + '%';
+            if (daysToSell) daysToSell.textContent = lowDays + '-' + highDays;
+        }
+
+        listingPriceInput.addEventListener('input', updateListingConfidencePanel);
+        conditionSelect.addEventListener('change', updateListingConfidencePanel);
+        updateListingConfidencePanel();
+
+        function addFiles(files) {
+            [...files].forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = document.createElement('img');
+                    img.src = ev.target.result;
+                    img.className = 'preview-thumb';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ── Form submit ──
+        document.getElementById('listing-form').addEventListener('submit', e => {
+            e.preventDefault();
+            alert('Listing published!');
+            window.location.href = 'my-listings.html';
+        });
+
+        document.getElementById('btn-draft').addEventListener('click', () => {
+            alert('Draft saved!');
+        });
+    </script>
+</body>
+</html>

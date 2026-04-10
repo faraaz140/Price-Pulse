@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Inventory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="inventory.css">
+    <script src="seller-messages.js" defer></script>
+    <script src="inventory.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='seller-dashboard.html'">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item" onclick="window.location.href='my-listings.html'">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item" onclick="window.location.href='add-new-listing.html'">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item" onclick="window.location.href='sales-orders.html'">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item" onclick="window.location.href='market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge">3</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='analytics.html'">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item" onclick="window.location.href='payouts.html'">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge">3</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>Inventory Management</h2>
+                <p>Track your sneaker stock levels</p>
+            </div>
+
+            <!-- Stat cards -->
+            <div class="inv-stats">
+                <div class="inv-stat-card">
+                    <div class="inv-stat-icon blue"><i class="bi bi-box-seam"></i></div>
+                    <div>
+                        <div class="inv-stat-number">12</div>
+                        <div class="inv-stat-label">Total Inventory</div>
+                    </div>
+                </div>
+                <div class="inv-stat-card">
+                    <div class="inv-stat-icon green"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div>
+                        <div class="inv-stat-number">11</div>
+                        <div class="inv-stat-label">Units Available</div>
+                    </div>
+                </div>
+                <div class="inv-stat-card">
+                    <div class="inv-stat-icon purple"><i class="bi bi-bag-check"></i></div>
+                    <div>
+                        <div class="inv-stat-number">1</div>
+                        <div class="inv-stat-label">Units Sold</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Levels table -->
+            <div class="inv-table-wrap">
+                <div class="inv-table-header">
+                    <h3>Stock Levels</h3>
+                </div>
+                <table class="inv-table">
+                    <thead>
+                        <tr>
+                            <th>Sneaker</th>
+                            <th>Size</th>
+                            <th>In Stock</th>
+                            <th>Status</th>
+                            <th>Listing Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="jordan1.jpg" alt="Air Jordan 1 Retro High Off White Chicago" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">J1</div>
+                                    <div>
+                                        <div class="inv-name">Air-Jordan-1-Retro-High-Off-White-Chicago</div>
+                                        <div class="inv-brand">Off-White</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10</td>
+                            <td>6</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£312</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="dunk-low.jpg" alt="Adidas Yeezy Boost 350 V2 Butter" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">DL</div>
+                                    <div>
+                                        <div class="inv-name">adidas-Yeezy-Boost-350-V2-Butter</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9.5</td>
+                            <td>46</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£145</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="new-balance-550.jpg" alt="Nike Air Presto Off White" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">NB</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-Presto-Off-White</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>11</td>
+                            <td>3</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£168</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="air-force-1-low.jpg" alt="Adidas Yeezy Boost 350 V2 Core Black Red 2017" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">AF</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Core-Black-Red-2017</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>8.5</td>
+                            <td>15</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£125</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="yeezy.jpg" alt="Adidas Yeezy Boost 350 V2 Zebra" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">YZ</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Zebra</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10.5</td>
+                            <td>9</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£195</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="air-max-90.jpg" alt="Air Max 90" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">AM</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-Max-90-Off-White</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9</td>
+                            <td>27</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£158</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="travis-jordan.jpg" alt="Nike Air VaporMax Off White" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">VM</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-VaporMax-Off-White</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10</td>
+                            <td>8</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£825</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="air-jordan-4-retro.png" alt="Nike Blazer Mid Off White" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">BM</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Blazer-Mid-Off-White</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>11</td>
+                            <td>5</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£285</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="pinkvl3.jpeg" alt="Adidas Yeezy Boost 350 V2 Core Black White" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">CB</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Core-Black-White</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9</td>
+                            <td>12</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£165</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="ulrtraboosts.jpg" alt="Adidas Yeezy Boost 350 V2 Blue Tint" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">BT</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Blue-Tint</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10</td>
+                            <td>7</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£175</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="jordan 1 barely orange.jfif" alt="Air Jordan 1 Retro High Off White University Blue" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">UB</div>
+                                    <div>
+                                        <div class="inv-name">Air-Jordan-1-Retro-High-Off-White-University-Blue</div>
+                                        <div class="inv-brand">Off-White</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9</td>
+                            <td>6</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£138</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="chuck 70 high.jpg" alt="Adidas Yeezy Boost 350 V2 Beluga 2.0" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">B2</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Beluga-2pt0</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>8.5</td>
+                            <td>10</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£92</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="jordan 3 white cement.jpg" alt="Adidas Yeezy Boost 350 V2 Semi Frozen Yellow" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">SF</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Semi-Frozen-Yellow</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>11</td>
+                            <td>4</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£245</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="New-Balance-574.jpg" alt="Adidas Yeezy Boost 350 V2 Cream White" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">CW</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Cream-White</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>8</td>
+                            <td>13</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£95</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="nike-dunk-high varsity purple.webp" alt="Nike Air Presto Off White Black 2018" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">PB</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-Presto-Off-White-Black-2018</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10.5</td>
+                            <td>9</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£148</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="yeezy slide bone.jpg" alt="Adidas Yeezy Boost 350 V2 Sesame" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">SE</div>
+                                    <div>
+                                        <div class="inv-name">Adidas-Yeezy-Boost-350-V2-Sesame</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9.5</td>
+                            <td>11</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£85</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="air mx 97 silver bullet.avif" alt="Nike Air Max 97 Off White" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">A9</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-Max-97-Off-White</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10</td>
+                            <td>6</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£192</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="adidas-forum-forum white.jpg" alt="Nike Air Presto Off White White 2018" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">PW</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-Presto-Off-White-White-2018</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9</td>
+                            <td>8</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£108</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="jordan 11 cool grey.jpg" alt="Nike Air VaporMax Off White 2018" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">V8</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-VaporMax-Off-White-2018</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>11</td>
+                            <td>4</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£298</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="jordan 5 fire red.webp" alt="Nike Air VaporMax Off White Black" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">VB</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Air-VaporMax-Off-White-Black</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10</td>
+                            <td>5</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£225</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="air max 1 anniversery.webp" alt="Nike Zoom Fly Mercurial Off White Total Orange" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">ZT</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Zoom-Fly-Mercurial-Off-White-Total-Orange</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9.5</td>
+                            <td>7</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£165</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="blazer mid 77.jpg" alt="Nike Blazer Mid Off White All Hallows Eve" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">AH</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Blazer-Mid-Off-White-All-Hallows-Eve</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>8.5</td>
+                            <td>9</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£118</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="yeezy 700 waverunner.avif" alt="Nike Zoom Fly Mercurial Off White Black" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">ZB</div>
+                                    <div>
+                                        <div class="inv-name">Nike-Zoom-Fly-Mercurial-Off-White-Black</div>
+                                        <div class="inv-brand">Adidas</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>10.5</td>
+                            <td>3</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£285</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="inv-sneaker-cell">
+                                    <img class="inv-thumb" src="chuck taylor all srat white.jpg" alt="Nike React Hyperdunk 2017 Flyknit Off White" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                    <div class="inv-thumb-ph" style="display:none">RH</div>
+                                    <div>
+                                        <div class="inv-name">Nike-React-Hyperdunk-2017-Flyknit-Off-White</div>
+                                        <div class="inv-brand">Nike</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>9</td>
+                            <td>14</td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td class="inv-price">£65</td>
+                            <td>
+                                <div class="inv-actions">
+                                    <button class="inv-btn">Increase Stock</button>
+                                    <button class="inv-btn">Update Price</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Low Stock Alert -->
+            <div class="low-stock-alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <div>
+                    <strong>Low Stock Alert</strong>
+                    <p>All listings currently have stock available.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const role = localStorage.getItem('userRole');
+        if (role !== 'seller') window.location.href = 'login.html';
+
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

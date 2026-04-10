@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nike-Zoom-Fly-Mercurial-Off-White-Black - Price Pulse</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <img id="logo" src="logo.png" alt="Price Pulse logo">
+        <nav id="top-nav">
+            <button id="browse-btn" onclick="window.location.href='index.html'">Browse</button>
+            <button id="sell-btn">Sell</button>
+            <button id="buyer-btn">Buyer</button>
+            <button id="logout-btn">Logout</button>
+        </nav>
+    </header>
+
+    <section id="product-detail">
+        <div class="detail-container">
+            <div class="product-image-section">
+                <img id="product-image" src="yeezy 700 waverunner.avif" alt="Yeezy Boost 700 Wave Runner">
+            </div>
+
+            <div class="product-info-section">
+                <div class="product-header">
+                    <p class="brand-label">Nike</p>
+                    <h1>Nike-Zoom-Fly-Mercurial-Off-White-Black</h1>
+                    <p class="colorway-label">Black</p>
+                    <p class="description">Chunky dad shoe aesthetic with bold color blocking and Boost technology.</p>
+                </div>
+
+                <div class="product-details-grid">
+                    <div class="detail-item">
+                        <label>Retail Price</label>
+                        <p class="detail-value">&pound;300</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Release Date</label>
+                        <p class="detail-value">Jun 18, 2022</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Gender</label>
+                        <p class="detail-value">Unisex</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Category</label>
+                        <p class="detail-value">Lifestyle</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>SKU</label>
+                        <p class="detail-value">YZY700-WR</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Style Code</label>
+                        <p class="detail-value">YEEZY 700</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Material</label>
+                        <p class="detail-value">Mesh/Leather/Boost</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Colorway</label>
+                        <p class="detail-value">Blue</p>
+                    </div>
+                </div>
+
+                <div class="price-prediction-box">
+                    <h3>Price Prediction</h3>
+
+                    <div class="predicted-price-row">
+                        <button class="nav-arrow">&lt;</button>
+                        <div class="predicted-price">
+                            <label>Predicted Price (30 days)</label>
+                            <p class="price-value">&pound;283</p>
+                        </div>
+                        <button class="nav-arrow">&gt;</button>
+                    </div>
+
+                    <div class="prediction-stats">
+                        <div class="stat-item">
+                            <label>Expected Change</label>
+                            <p class="stat-value negative">-1.39%</p>
+                        </div>
+                        <div class="stat-item">
+                            <label>Confidence</label>
+                            <p class="stat-value confidence-high">HIGH</p>
+                        </div>
+                    </div>
+
+                    <div class="shoe-condition">
+                        <label>Shoe Condition</label>
+                        <div class="condition-buttons">
+                            <button class="condition-btn selected">
+                                <span>New</span>
+                                <small>100% Price</small>
+                            </button>
+                            <button class="condition-btn">
+                                <span>New (Defects)</span>
+                                <small>90% Price</small>
+                            </button>
+                            <button class="condition-btn">
+                                <span>Lightly Used</span>
+                                <small>85% Price</small>
+                            </button>
+                            <button class="condition-btn">
+                                <span>Used</span>
+                                <small>75% Price</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+    <section id="price-history-chart">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2>12 Month Historical Prices</h2>
+                <button id="confidence-toggle-btn">Show Confidence Range</button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="priceChart"></canvas>
+            </div>
+            <div id="chart-legend" class="chart-legend">
+                <span class="legend-item">
+                    <span class="legend-line red-line"></span>
+                    <span>Historical Price</span>
+                </span>
+                <span class="legend-item legend-predicted" style="display:none">
+                    <span class="legend-line gold-line"></span>
+                    <span>Predicted Price: —</span>
+                </span>
+                <span class="legend-item legend-confidence" style="display:none">
+                    <span class="legend-box-icon"></span>
+                    <span>Confidence Range (— - —)</span>
+                </span>
+            </div>
+        </div>
+    </section>
+    <section id="market-insights">
+        <div class="insights-container">
+            <h2>Market Insights: What Affects Sneaker Prices?</h2>
+
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-icon"></div>
+                    <h3>Hype & Popularity</h3>
+                    <p>Celebrity endorsements, social media trends, and influencer posts can cause sudden price surges. Limited collaborations with popular artists or brands create immediate demand spikes.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"></div>
+                    <h3>Release Date Proximity</h3>
+                    <p>Prices typically peak shortly after release due to limited availability and high demand. As more pairs enter the market, prices often stabilize or decrease over time.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"></div>
+                    <h3>Supply & Scarcity</h3>
+                    <p>Limited production runs and exclusive releases reduce supply, driving prices up. Conversely, general releases with high stock volumes see more stable, lower prices.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"></div>
+                    <h3>Market Volume & Trading Activity</h3>
+                    <p>High trading volume indicates strong market interest. Low volume can lead to price volatility as fewer transactions affect the average market price.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"></div>
+                    <h3>Seasonal Trends</h3>
+                    <p>Certain colorways and styles see increased demand during specific seasons. Holiday seasons and back-to-school periods often drive temporary price increases.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"></div>
+                    <h3>Condition & Authenticity</h3>
+                    <p>Brand new, deadstock condition commands premium prices. Verified authentic pairs maintain value, while condition defects significantly reduce market price.</p>
+                </div>
+            </div>
+
+            <div class="insights-note">
+                <p><strong>Note:</strong> Our machine learning prediction algorithm analyses these factors by examining historical price patterns and volatility trends to forecast future prices. Multiple factors often interact simultaneously to influence market dynamics.</p>
+            </div>
+        </div>
+
+
+    <section id="available-sellers">
+        <div class="sellers-container">
+            <h2>Available Sellers</h2>
+            <div class="sellers-info-bar">
+                Select a size below to see which sellers have it in stock
+            </div>
+
+            <div class="sellers-list">
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>SneakerVault</h3>
+                            <span class="tier-badge bronze">Bronze</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;185</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 3.9</span>
+                        <span class="items-count">11 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">8.5</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">11</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>UrbanSole</h3>
+                            <span class="tier-badge silver">Silver</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;188</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 4.3</span>
+                        <span class="items-count">16 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">6</button>
+                        <button class="size-btn">6.5</button>
+                        <button class="size-btn">7</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">9</button>
+                        <button class="size-btn">10</button>
+                        <button class="size-btn">10.5</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Kick Avenue</h3>
+                            <span class="tier-badge silver">Silver</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;192</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 4.4</span>
+                        <span class="items-count">2 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">6</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">8.5</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">11.5</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Sole Society</h3>
+                            <span class="tier-badge silver">Silver</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;186</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 4.1</span>
+                        <span class="items-count">11 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">6.5</button>
+                        <button class="size-btn">7</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">9</button>
+                        <button class="size-btn">9.5</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">12</button>
+                        <button class="size-btn">13</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Footwear Finesse</h3>
+                            <span class="tier-badge gold">Gold</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;190</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 4.5</span>
+                        <span class="items-count">19 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">6.5</button>
+                        <button class="size-btn">7.5</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">8.5</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Street Heat</h3>
+                            <span class="tier-badge bronze">Bronze</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;183</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 3.6</span>
+                        <span class="items-count">11 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">6</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">12</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Fresh Footwear</h3>
+                            <span class="tier-badge bronze">Bronze</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;189</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 3.8</span>
+                        <span class="items-count">13 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">6</button>
+                        <button class="size-btn">6.5</button>
+                        <button class="size-btn">7</button>
+                        <button class="size-btn">7.5</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">9</button>
+                        <button class="size-btn">9.5</button>
+                        <button class="size-btn">11.5</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Authentic Soles</h3>
+                            <span class="tier-badge silver">Silver</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;191</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 4.4</span>
+                        <span class="items-count">11 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">6</button>
+                        <button class="size-btn">6.5</button>
+                        <button class="size-btn">7</button>
+                        <button class="size-btn">7.5</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">9.5</button>
+                        <button class="size-btn">10</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">12.5</button>
+                        <button class="size-btn">13</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>HypeHub</h3>
+                            <span class="tier-badge gold">Gold</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;194</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 5.0</span>
+                        <span class="items-count">8 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">10</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">11.5</button>
+                        <button class="size-btn">12</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>The Sneaker Lounge</h3>
+                            <span class="tier-badge bronze">Bronze</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;187</strong></div>
+                    </div>
+                        <span class="stars">&#9733; 3.9</span>
+                        <span class="items-count">15 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">7.5</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">9</button>
+                        <button class="size-btn">11</button>
+                        <button class="size-btn">12</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Elite Footwear</h3>
+                            <span class="tier-badge gold">Gold</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;193</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 4.6</span>
+                        <span class="items-count">16 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">6</button>
+                        <button class="size-btn">6.5</button>
+                        <button class="size-btn">8.5</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">12</button>
+                        <button class="size-btn">12.5</button>
+                        <button class="size-btn">13</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Premium Kicks</h3>
+                            <span class="tier-badge silver">Silver</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;188</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 4.2</span>
+                        <span class="items-count">12 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">9</button>
+                        <button class="size-btn">13</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>SneakPeak</h3>
+                            <span class="tier-badge bronze">Bronze</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;184</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 3.8</span>
+                        <span class="items-count">1 item in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">8</button>
+                        <button class="size-btn">9</button>
+                        <button class="size-btn">9.5</button>
+                        <button class="size-btn">10</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">11</button>
+                        <button class="size-btn">12.5</button>
+                        <button class="size-btn">13</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>Grail Status</h3>
+                            <span class="tier-badge bronze">Bronze</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;182</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 3.7</span>
+                        <span class="items-count">4 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5</button>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">7.5</button>
+                        <button class="size-btn">8.5</button>
+                        <button class="size-btn">9.5</button>
+                        <button class="size-btn">11</button>
+                        <button class="size-btn">11.5</button>
+                        <button class="size-btn">13</button>
+                    </div>
+                </div>
+
+                <div class="seller-item">
+                    <div class="seller-header">
+                        <div class="seller-info">
+                            <h3>The Kick Spot</h3>
+                            <span class="tier-badge bronze">Bronze</span>
+                        </div>
+                        <div class="seller-price">Price<br><strong>&pound;186</strong></div>
+                    </div>
+                    <div class="seller-rating-info">
+                        <span class="stars">&#9733; 3.7</span>
+                        <span class="items-count">2 items in stock</span>
+                    </div>
+                    <div class="seller-sizes-box">
+                        <span class="size-label">Available sizes:</span>
+                        <button class="size-btn">5.5</button>
+                        <button class="size-btn">6</button>
+                        <button class="size-btn">6.5</button>
+                        <button class="size-btn">7.5</button>
+                        <button class="size-btn">8.5</button>
+                        <button class="size-btn">9</button>
+                        <button class="size-btn">10.5</button>
+                        <button class="size-btn">11</button>
+                        <button class="size-btn">12</button>
+                        <button class="size-btn">12.5</button>
+                    </div>
+                </div>
+
+                <div class="seller-item verified-note">
+                    <p><strong>Verified Sellers:</strong> All sellers are verified by Price Pulse. Ratings are based on transaction history, delivery speed, and product authenticity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="select-size">
+        <div class="size-selector-container">
+            <h2>Select Size</h2>
+
+            <div class="size-buttons-grid">
+                <button class="size-option-btn">5</button>
+                <button class="size-option-btn">5.5</button>
+                <button class="size-option-btn">6</button>
+                <button class="size-option-btn">6.5</button>
+                <button class="size-option-btn">7</button>
+                <button class="size-option-btn">7.5</button>
+                <button class="size-option-btn">8</button>
+                <button class="size-option-btn">8.5</button>
+                <button class="size-option-btn">9</button>
+                <button class="size-option-btn">9.5</button>
+                <button class="size-option-btn">10</button>
+                <button class="size-option-btn">10.5</button>
+                <button class="size-option-btn">11</button>
+                <button class="size-option-btn">11.5</button>
+                <button class="size-option-btn">12</button>
+                <button class="size-option-btn">12.5</button>
+                <button class="size-option-btn">13</button>
+            </div>
+
+            <div class="lowest-ask-display">
+                <p>Lowest Ask</p>
+                <p class="lowest-ask-price">&pound;182</p>
+            </div>
+
+            <div class="action-buttons">
+                <button class="buy-btn">Buy</button>
+                <button class="sell-btn">Sell</button>
+            </div>
+        </div>
+
+
+
+
+
+<script src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,90 @@
+/* ── TREND CARDS ── */
+.trend-card {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    padding: 22px 24px;
+}
+
+.trend-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.trend-sneaker-name { font-size: 1.05rem; font-weight: 700; color: #fff; }
+.trend-brand        { font-size: 0.75rem; color: #60a5fa; margin-top: 3px; }
+
+.trend-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.trend-badge.up   { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.trend-badge.down { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+/* ── PRICE STATS ROW ── */
+.trend-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.trend-stat-label { font-size: 0.68rem; color: #8891aa; margin-bottom: 4px; }
+.trend-stat-value { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.trend-stat-value.high  { color: #22c55e; }
+.trend-stat-value.low   { color: #ef4444; }
+.trend-stat-value.sales { color: #60a5fa; }
+
+/* ── MINI BAR ROW ── */
+.trend-bars {
+    display: flex;
+    gap: 5px;
+}
+
+.trend-bar {
+    flex: 1;
+    height: 36px;
+    border-radius: 4px;
+}
+
+.trend-bar.g1 { background: #14532d; }
+.trend-bar.g2 { background: #166534; }
+.trend-bar.g3 { background: #15803d; }
+.trend-bar.g4 { background: #16a34a; }
+.trend-bar.g5 { background: #22c55e; }
+
+.trend-bar.r1 { background: #7f1d1d; }
+.trend-bar.r2 { background: #991b1b; }
+.trend-bar.r3 { background: #b91c1c; }
+.trend-bar.r4 { background: #dc2626; }
+.trend-bar.r5 { background: #ef4444; }
+
+/* ── INSIGHT CARDS ── */
+.insight-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.insight-card {
+    border-radius: 12px;
+    padding: 22px 20px;
+    color: #fff;
+}
+
+.insight-card.demand { background: #16a34a; }
+.insight-card.price  { background: #2563eb; }
+.insight-card.alert  { background: #7c3aed; }
+
+.insight-card i  { font-size: 1.3rem; margin-bottom: 10px; display: block; opacity: 0.9; }
+.insight-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+.insight-card p  { font-size: 0.8rem; opacity: 0.85; line-height: 1.45; margin: 0; }

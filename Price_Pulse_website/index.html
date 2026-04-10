@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!-- Makes the page scale nicely on phones/tablets -->
+    <title>Price Pulse</title>
+        <!-- Browser tab title -->
+
+        <!-- Main CSS file for all styling -->
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+        <!-- Top bar with logo + nav buttons -->
+    <header>
+                <!-- Site logo image -->
+        <img id="logo" src="logo.png" alt="Price Pulse logo">
+
+                <!-- Right-side navigation buttons -->
+        <nav id="top-nav">
+            <button id="browse-btn">Browse</button>
+            <button id="sell-btn">Sell</button>
+            <button id="buyer-btn">Buyer</button>
+            <button id="logout-btn" onclick="window.location.href='login.html'">Logout</button>
+        </nav>
+    </header>
+
+        <!-- Big red intro box at the top of the page -->
+
+    <section id="red-box-section">
+        <h2>Buy & Sell Sneakers with AI-Powered Price Predictions</h2>
+        <p>Make smarter decisions with historical data and future price forecasts</p>
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input id="search-input" type="text" placeholder="Search by brand, model, or colorway...">
+        </div>
+    </section>
+
+        <!-- Keep logo.png in this same folder so the image loads -->
+
+        <!-- Popular sneakers area with filters + product cards -->
+    <section id="popular-section">
+        <div class="popular-header">
+            <h2>Popular Sneakers</h2>
+            <select id="sort-dropdown" class="sort-dropdown">
+                <option value="popular">Most Popular</option>
+                <option value="low">Lowest Price</option>
+                <option value="high">Highest Price</option>
+                <option value="newest">Newest</option>
+            </select>
+        </div>
+
+        <div class="popular-container">
+            <!-- Left filter panel -->
+            <aside id="filter-panel">
+                <h3>🔽 Filters</h3>
+
+                <!-- Filter by shoe size -->
+                <div class="filter-group">
+                    <label>Size</label>
+                    <select id="size-filter" class="filter-select">
+                        <option value="all">All Sizes</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+                </div>
+
+                <!-- Filter by color -->
+                <div class="filter-group">
+                    <label>Color</label>
+                    <select id="color-filter" class="filter-select">
+                        <option value="all">All Colors</option>
+                        <option value="black">Black</option>
+                        <option value="white">White</option>
+                        <option value="red">Red</option>
+                        <option value="blue">Blue</option>
+                    </select>
+                </div>
+
+                <!-- Filter by gender -->
+                <div class="filter-group">
+                    <label>Gender</label>
+                    <select id="gender-filter" class="filter-select">
+                        <option value="all">All Genders</option>
+                        <option value="men">Men</option>
+                        <option value="women">Women</option>
+                        <option value="unisex">Unisex</option>
+                    </select>
+                </div>
+
+                <!-- Filter by brand -->
+                <div class="filter-group">
+                    <label>Brand</label>
+                    <select id="brand-filter" class="filter-select">
+                        <option value="all">All Brands</option>
+                        <option value="nike">Nike</option>
+                        <option value="adidas">Adidas</option>
+                        <option value="new balance">New Balance</option>
+                        <option value="converse">Converse</option>
+                    </select>
+                </div>
+
+                <!-- Reset all filters back to the page defaults -->
+                <button id="reset-filters-btn" type="button" class="reset-filters-btn">Reset Filters</button>
+            </aside>
+
+            <!-- Product card grid -->
+            <div class="products-grid">
+                <!-- Card 1 -->
+                <a href="product-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="jordan1.jpg" alt="Jordan 1 Retro High">
+                    <p class="brand">Off-White</p>
+                    <h4>Air-Jordan-1-Retro-High-Off-White-Chicago</h4>
+                    <p class="colorway">Chicago</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£312</span>
+                        <span class="price-change up">📈 +£132</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£267 → £324</p>
+                        <p class="avg">Avg: £296</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction</button>
+                </div>
+                </a>
+
+                <!-- Card 2 -->
+                <a href="yeezy-detail.html" class="product-card-link" data-brand="Adidas" data-category="adidas" data-gender="men" data-line="yeezy" data-silhouette="350-v2">
+                <div class="product-card">
+                    <img src="yeezy.jpg" alt="Yeezy Boost 350 V2">
+                    <p class="brand">Adidas</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Zebra</h4>
+                    <p class="colorway">Zebra</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£195</span>
+                        <span class="price-change down">📉 -£35</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£198 → £242</p>
+                        <p class="avg">Avg: £219</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction</button>
+                </div>
+                </a>
+
+                <!-- Card 3 -->
+                <a href="dunk-low-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="dunk-low.jpg" alt="Yeezy Boost 350 V2 Butter">
+                    <p class="brand">Adidas</p>
+                    <h4>adidas-Yeezy-Boost-350-V2-Butter</h4>
+                    <p class="colorway">Butter</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£145</span>
+                        <span class="price-change up">📈 +£35</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£142 → £179</p>
+                        <p class="avg">Avg: £161</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction</button>
+                </div>
+                </a>
+
+                <!-- Card 4 -->
+                <a href="travis-jordan-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="travis-jordan.jpg" alt="Travis Scott x Air Jordan 1 Low">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Air-VaporMax-Off-White</h4>
+                    <p class="colorway">Black</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£825</span>
+                        <span class="price-change up">📈 +£675</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£805 → £937</p>
+                        <p class="avg">Avg: £872</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction</button>
+                </div>
+                </a>
+
+                <!-- Card 5 -->
+                <a href="newbalance-550-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="new-balance-550.jpg" alt="New Balance 550">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Air-Presto-Off-White</h4>
+                    <p class="colorway">White</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£168</span>
+                        <span class="price-change up">📈 +£48</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£170 → £215</p>
+                        <p class="avg">Avg: £195</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £172 %</button>
+                </div>
+                </a>
+
+                <!-- Card 6 -->
+                <a href="air-jordan-4-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="air-jordan-4-retro.png" alt="Air Jordan 4 Retro">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Blazer-Mid-Off-White</h4>
+                    <p class="colorway">Wolf Grey</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£285</span>
+                        <span class="price-change up">📈 +£75</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£282 → £319</p>
+                        <p class="avg">Avg: £299</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £290 %</button>
+                </div>
+                </a>
+
+                <!-- Card 7 -->
+                <a href="air-force-1-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="air-force-1-low.jpg" alt="Air Force 1 Low">
+                    <p class="brand">Nike</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Core-Black-Red-2017</h4>
+                    <p class="colorway">Black White</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£125</span>
+                        <span class="price-change up">📈 +£15</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£116 → £130</p>
+                        <p class="avg">Avg: £123</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £114 %</button>
+                </div>
+                </a>
+
+                <!-- Card 8 -->
+                <a href="air-max-90-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="air-max-90.jpg" alt="Air Max 90">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Air-Max-90-Off-White</h4>
+                    <p class="colorway">Total Orange</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£158</span>
+                        <span class="price-change up">📈 +£18</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£140 → £163</p>
+                        <p class="avg">Avg: £152</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £154 %</button>
+                </div>
+                </a>
+
+                <!-- Card 9: Added from your new listing set -->
+                <a href="dunk-low-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="pinkvl3.jpeg" alt="Dunk Low Pink Velvet">
+                    <p class="brand">Nike</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Core-Black-White</h4>
+                    <p class="colorway">Core Black White</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£165</span>
+                        <span class="price-change up">📈 +£45</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£162 → £178</p>
+                        <p class="avg">Avg: £169</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £158 %</button>
+                </div>
+                </a>
+
+                <!-- Card 10: Added from your new listing set -->
+                <a href="ultraboost-1-detail.html" class="product-card-link" data-brand="Adidas" data-category="adidas" data-gender="unisex" data-line="ultraboost" data-silhouette="1-0">
+                <div class="product-card">
+                    <img src="ulrtraboosts.jpg" alt="Ultraboost 1.0 Core Black">
+                    <p class="brand">Adidas</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Blue-Tint</h4>
+                    <p class="colorway">Blue Tint</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£175</span>
+                        <span class="price-change down">📉 -£15</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£170 → £190</p>
+                        <p class="avg">Avg: £181</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £187 %</button>
+                </div>
+                </a>
+
+                <!-- Card 11: Added from your new listing set -->
+                <a href="jordan-1-mid-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="jordan 1 barely orange.jfif" alt="Jordan 1 Mid Barely Orange">
+                    <p class="brand">Off-White</p>
+                    <h4>Air-Jordan-1-Retro-High-Off-White-University-Blue</h4>
+                    <p class="colorway">University Blue</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£138</span>
+                        <span class="price-change up">📈 +£13</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£132 → £148</p>
+                        <p class="avg">Avg: £139</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £131 %</button>
+                </div>
+                </a>
+
+                <!-- Card 12: Added from your new listing set -->
+                <a href="chuck-70-high-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="chuck 70 high.jpg" alt="Yeezy Boost 350 V2 Beluga 2.0">
+                    <p class="brand">Adidas</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Beluga-2pt0</h4>
+                    <p class="colorway">Beluga 2.0</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£92</span>
+                        <span class="price-change up">📈 +£7</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£84 → £95</p>
+                        <p class="avg">Avg: £91</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £96 %</button>
+                </div>
+                </a>
+
+                <!-- Card 13: Added from your new listing set -->
+                <a href="air-jordan-3-retro-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="jordan 3 white cement.jpg" alt="Yeezy Boost 350 V2 Semi Frozen Yellow">
+                    <p class="brand">Adidas</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Semi-Frozen-Yellow</h4>
+                    <p class="colorway">Semi-Frozen Yellow</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£245</span>
+                        <span class="price-change up">📈 +£35</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£236 → £268</p>
+                        <p class="avg">Avg: £250</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £235 %</button>
+                </div>
+                </a>
+
+                <!-- Card 14: Added from your new listing set -->
+                <a href="new-balance-574-core-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="New-Balance-574.jpg" alt="574 Core Grey">
+                    <p class="brand">Adidas</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Cream-White</h4>
+                    <p class="colorway">Cream White</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£95</span>
+                        <span class="price-change up">📈 +£5</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£88 → £100</p>
+                        <p class="avg">Avg: £94</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £104 %</button>
+                </div>
+                </a>
+
+                <!-- Card 15: Added from your new listing set -->
+                <a href="dunk-high-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="nike-dunk-high varsity purple.webp" alt="Dunk High Varsity Purple">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Air-Presto-Off-White-Black-2018</h4>
+                    <p class="colorway">Black</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£148</span>
+                        <span class="price-change up">📈 +£23</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£145 → £158</p>
+                        <p class="avg">Avg: £151</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £151 %</button>
+                </div>
+                </a>
+
+                <!-- Card 16: Added from your new listing set -->
+                <a href="yeezy-slide-detail.html" class="product-card-link" data-brand="Adidas" data-category="adidas" data-gender="unisex" data-line="yeezy" data-silhouette="slide">
+                <div class="product-card">
+                    <img src="yeezy slide bone.jpg" alt="Yeezy Slide Bone">
+                    <p class="brand">Adidas</p>
+                    <h4>Adidas-Yeezy-Boost-350-V2-Sesame</h4>
+                    <p class="colorway">Sesame</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£85</span>
+                        <span class="price-change up">📈 +£15</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£86 → £111</p>
+                        <p class="avg">Avg: £98</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £84 %</button>
+                </div>
+                </a>
+
+                <!-- Card 17: Added from your latest listing set -->
+                <a href="air-max-97-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="air mx 97 silver bullet.avif" alt="Yeezy Boost 350 V2 Static">
+                    <p class="brand">Adidas</p>
+                    <h4>Nike-Air-Max-97-Off-White</h4>
+                    <p class="colorway">Silver</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£192</span>
+                        <span class="price-change up">📈 +£17</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£187 → £205</p>
+                        <p class="avg">Avg: £195</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £195 %</button>
+                </div>
+                </a>
+
+                <!-- Card 18: Added from your latest listing set -->
+                <a href="forum-low-detail.html" class="product-card-link" data-brand="Adidas" data-category="adidas" data-gender="unisex" data-line="forum" data-silhouette="low">
+                <div class="product-card">
+                    <img src="adidas-forum-forum white.jpg" alt="Nike Air Presto Off-White White 2018">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Air-Presto-Off-White-White-2018</h4>
+                    <p class="colorway">White</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£108</span>
+                        <span class="price-change up">📈 +£8</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£104 → £117</p>
+                        <p class="avg">Avg: £109</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £106 %</button>
+                </div>
+                </a>
+
+                <!-- Card 19: Added from your latest listing set -->
+                <a href="air-jordan-11-retro-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="jordan 11 cool grey.jpg" alt="Nike Air VaporMax Off-White 2018">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Air-VaporMax-Off-White-2018</h4>
+                    <p class="colorway">Black</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£298</span>
+                        <span class="price-change up">📈 +£73</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£294 → £326</p>
+                        <p class="avg">Avg: £307</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £318 %</button>
+                </div>
+                </a>
+
+                <!-- Card 20: Added from your latest listing set -->
+                <a href="air-jordan-5-retro-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="jordan 5 fire red.webp" alt="Air Jordan 5 Retro Fire Red">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Air-VaporMax-Off-White-Black</h4>
+                    <p class="colorway">Black</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£225</span>
+                        <span class="price-change up">📈 +£15</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£217 → £243</p>
+                        <p class="avg">Avg: £233</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £238 %</button>
+                </div>
+                </a>
+
+                <!-- Card 21: Added from your latest listing set -->
+                <a href="air-max-1-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="air max 1 anniversery.webp" alt="Air Max 1 Anniversary">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Zoom-Fly-Mercurial-Off-White-Total-Orange</h4>
+                    <p class="colorway">Total Orange</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£165</span>
+                        <span class="price-change up">📈 +£15</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£161 → £178</p>
+                        <p class="avg">Avg: £168</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £156 %</button>
+                </div>
+                </a>
+
+                <!-- Card 22: Added from your latest listing set -->
+                <a href="blazer-mid-77-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="blazer mid 77.jpg" alt="Blazer Mid 77 Vintage">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-Blazer-Mid-Off-White-All-Hallows-Eve</h4>
+                    <p class="colorway">All Hallows Eve</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£118</span>
+                        <span class="price-change up">📈 +£8</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£117 → £127</p>
+                        <p class="avg">Avg: £121</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £113 %</button>
+                </div>
+                </a>
+
+                <!-- Card 23: Added from your latest listing set -->
+                <a href="yeezy-boost-700-detail.html" class="product-card-link" data-brand="Adidas" data-category="adidas" data-gender="men" data-line="yeezy" data-silhouette="700">
+                <div class="product-card">
+                    <img src="yeezy 700 waverunner.avif" alt="Yeezy Boost 700 Wave Runner">
+                    <p class="brand">Adidas</p>
+                    <h4>Nike-Zoom-Fly-Mercurial-Off-White-Black</h4>
+                    <p class="colorway">Black</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£285</span>
+                        <span class="price-change down">📉 -£15</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£280 → £323</p>
+                        <p class="avg">Avg: £300</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £283 %</button>
+                </div>
+                </a>
+
+                <!-- Card 24: Added from your latest listing set -->
+                <a href="chuck-taylor-all-star-detail.html" class="product-card-link">
+                <div class="product-card">
+                    <img src="chuck taylor all srat white.jpg" alt="Chuck Taylor All Star Optical White">
+                    <p class="brand">Nike</p>
+                    <h4>Nike-React-Hyperdunk-2017-Flyknit-Off-White</h4>
+                    <p class="colorway">Off-White</p>
+                    <p class="lowest-ask">Lowest Ask</p>
+                    <div class="price-row">
+                        <span class="price">£65</span>
+                        <span class="price-change up">📈 +£5</span>
+                    </div>
+                    <p class="market-data">📊 Market Data</p>
+                    <div class="range-row">
+                        <p>12-Month Range</p>
+                        <p class="range">£62 → £68</p>
+                        <p class="avg">Avg: £64</p>
+                    </div>
+                    <button class="prediction-btn">30-Day Prediction £68 %</button>
+                </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js?v=20260327-2"></script>
+<script>
+    // Sell button: redirect based on logged-in user role
+    document.getElementById('sell-btn').addEventListener('click', () => {
+        const role = localStorage.getItem('userRole');
+        if (role === 'seller') {
+            window.location.href = 'seller-dashboard.html';
+        } else {
+            // Buyer or not logged in → send to login page (seller tab)
+            window.location.href = 'login.html?role=seller';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Price Pulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="checkout.css">
+    <script src="checkout.js" defer></script>
+</head>
+<body>
+    <header class="checkout-topbar">
+        <a href="index.html" class="checkout-brand" aria-label="Go to home page">
+            <img src="logo.png" alt="Price Pulse logo">
+        </a>
+        <a href="basket.html" class="topbar-basket-link" id="topbar-basket-link">Basket <span id="topbar-basket-count">0</span></a>
+    </header>
+
+    <main class="checkout-page">
+        <h1>Checkout</h1>
+
+        <div class="checkout-grid">
+            <div class="checkout-left">
+                <section class="checkout-card">
+                    <h2><i class="bi bi-truck"></i> Shipping Information</h2>
+                    <form id="checkout-form" novalidate>
+                        <label>Full Name
+                            <input id="full-name" type="text" placeholder="John Adams" required>
+                        </label>
+                        <label>Email
+                            <input id="email" type="email" placeholder="john@example.com" required>
+                        </label>
+                        <label>Address Line 1
+                            <input id="address-1" type="text" placeholder="123 Cavendish Square" required>
+                        </label>
+                        <label>Address Line 2 (Optional)
+                            <input id="address-2" type="text" placeholder="35 Marylebone Road">
+                        </label>
+
+                        <div class="input-row two-up">
+                            <label>City
+                                <input id="city" type="text" placeholder="London" required>
+                            </label>
+                            <label>Town
+                                <input id="town" type="text" placeholder="Westminster" required>
+                            </label>
+                        </div>
+
+                        <label>Post Code
+                            <input id="postcode" type="text" placeholder="SW1A 1AA" required>
+                        </label>
+
+                        <label>Country
+                            <select id="country" required>
+                                <option>United Kingdom</option>
+                                <option>United States</option>
+                                <option>France</option>
+                                <option>Germany</option>
+                                <option>Spain</option>
+                            </select>
+                        </label>
+                    </form>
+                </section>
+
+                <section class="checkout-card">
+                    <h2><i class="bi bi-truck-flatbed"></i> Shipping Method</h2>
+                    <div class="shipping-list">
+                        <label class="shipping-option">
+                            <input type="radio" name="shipping" value="5" checked>
+                            <div>
+                                <strong>Standard Shipping</strong>
+                                <p>5-7 business days</p>
+                            </div>
+                            <span>£5</span>
+                        </label>
+                        <label class="shipping-option">
+                            <input type="radio" name="shipping" value="7">
+                            <div>
+                                <strong>Express Shipping</strong>
+                                <p>2-3 business days</p>
+                            </div>
+                            <span>£7</span>
+                        </label>
+                    </div>
+                    <p class="shipping-note">Shipping costs are calculated based on your location. All orders are fully insured and tracked.</p>
+                </section>
+
+                <section class="checkout-card">
+                    <h2><i class="bi bi-credit-card"></i> Payment Information</h2>
+                    <div class="input-row">
+                        <label>Card Number
+                            <input id="card-number" type="text" inputmode="numeric" placeholder="1234 5678 9012 3456" required>
+                        </label>
+                    </div>
+                    <div class="input-row">
+                        <label>Name on Card
+                            <input id="name-on-card" type="text" placeholder="John Adams" required>
+                        </label>
+                    </div>
+                    <div class="input-row two-up">
+                        <label>Expiry Date
+                            <input id="expiry" type="text" placeholder="MM/YY" required>
+                        </label>
+                        <label>CVV
+                            <input id="cvv" type="text" inputmode="numeric" placeholder="123" required>
+                        </label>
+                    </div>
+                </section>
+
+                <label class="terms-row">
+                    <input id="terms-checkbox" type="checkbox">
+                    <span>I agree to the Terms of Service and understand that all sales are final. I have reviewed the product details and confirm my purchase.</span>
+                </label>
+
+                <button id="complete-purchase-btn" class="complete-btn" type="button">Complete Purchase - £0</button>
+            </div>
+
+            <aside class="checkout-right">
+                <section class="checkout-card order-summary">
+                    <h2>Order Summary</h2>
+                    <div class="order-item">
+                        <img id="summary-image" src="jordan1.jpg" alt="Order product image">
+                        <div>
+                            <strong id="summary-name">Jordan 1 Retro High</strong>
+                            <p id="summary-colorway">Chicago Lost &amp; Found</p>
+                            <p>Size: <span id="summary-size">10</span></p>
+                        </div>
+                    </div>
+
+                    <div class="summary-row summary-seller-row">
+                        <span>Selected Seller</span>
+                        <strong id="summary-seller">Not selected</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong id="summary-subtotal">£0</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <strong id="summary-shipping">£5</strong>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <strong id="summary-total">£0</strong>
+                    </div>
+
+                    <div class="secure-note">
+                        <h3><i class="bi bi-shield-check"></i> Secure Checkout</h3>
+                        <p>Your payment information is encrypted and secure. All transactions are protected by industry-standard security.</p>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>
