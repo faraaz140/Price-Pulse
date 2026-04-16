@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Seller Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="seller-messages.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item" onclick="window.location.href='my-listings.html'">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item" onclick="window.location.href='add-new-listing.html'">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item" onclick="window.location.href='sales-orders.html'">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item" onclick="window.location.href='market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge" id="messages-nav-badge">0</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='analytics.html'">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item" onclick="window.location.href='payouts.html'">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn">
+                    <i class="bi bi-bell"></i>
+                </div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge" id="messages-topbar-badge">0</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="content">
+
+            <!-- Heading -->
+            <div class="page-heading">
+                <h2>Dashboard Overview</h2>
+                <p>Monitor your selling performance and key metrics</p>
+            </div>
+
+            <!-- Metric cards -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon blue"><i class="bi bi-bag"></i></div>
+                    <div>
+                        <div class="metric-value" id="metric-active-listings">11</div>
+                        <div class="metric-label">Total Active Listings</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon green"><i class="bi bi-cart3"></i></div>
+                    <div>
+                        <div class="metric-value" id="metric-sales-this-month">4</div>
+                        <div class="metric-label">Sales This Month</div>
+                        <div class="metric-change" id="metric-sales-change">↑ 12.5% vs last month</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon purple"><i class="bi bi-currency-dollar"></i></div>
+                    <div>
+                        <div class="metric-value" id="metric-total-revenue">£937</div>
+                        <div class="metric-label">Total Revenue</div>
+                        <div class="metric-change" id="metric-revenue-change">↑ 8.3% vs last month</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon orange"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div>
+                        <div class="metric-value" id="metric-avg-sale-price">£234</div>
+                        <div class="metric-label">Average Sale Price</div>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon gold"><i class="bi bi-star-fill"></i></div>
+                    <div>
+                        <div class="metric-value" id="metric-seller-rating">4.8</div>
+                        <div class="metric-label">Seller Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3>Sales Performance</h3>
+                        <p>Revenue trends over the last 7 months</p>
+                    </div>
+                    <button class="chart-range-btn">Last 7 Months</button>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Bottom action cards -->
+            <div class="bottom-grid">
+                <div class="action-card red">
+                    <h3>Quick Add Listing</h3>
+                    <p>List a new sneaker for sale</p>
+                    <button>Add Listing</button>
+                </div>
+                <div class="action-card blue">
+                    <h3>Pending Orders</h3>
+                    <p id="pending-orders-text">2 orders awaiting shipment</p>
+                    <button>View Orders</button>
+                </div>
+                <div class="action-card green">
+                    <h3>Available Balance</h3>
+                    <p id="available-balance-text">£937 ready for payout</p>
+                    <button>Request Payout</button>
+                </div>
+            </div>
+
+            <section class="messages-panel">
+                <div class="messages-panel-header">
+                    <h3>Messages</h3>
+                    <p>Latest buyer messages for your listings</p>
+                </div>
+                <div id="seller-messages-list" class="seller-messages-list"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Redirect to login if not logged in as a seller
+        const role = localStorage.getItem('userRole');
+        if (role !== 'seller') {
+            window.location.href = 'login.html';
+        }
+
+        // Populate seller name from localStorage
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        // Log out
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+
+        // Sidebar nav item click (highlight active)
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function getStoredSellerMessages() {
+            try {
+                const raw = localStorage.getItem('sellerMessages');
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function formatMessageTime(isoTime) {
+            const parsed = new Date(isoTime);
+            if (Number.isNaN(parsed.getTime())) return 'Just now';
+
+            return parsed.toLocaleString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function renderSellerMessages() {
+            const messagesList = document.getElementById('seller-messages-list');
+            const navBadge = document.getElementById('messages-nav-badge');
+            const topbarBadge = document.getElementById('messages-topbar-badge');
+            if (!messagesList || !navBadge || !topbarBadge) return;
+
+            const sellerName = (localStorage.getItem('userName') || 'SneakerVault').trim().toLowerCase();
+            const allMessages = getStoredSellerMessages();
+            const sellerMessages = allMessages.filter(msg => (msg.sellerName || '').trim().toLowerCase() === sellerName);
+
+            navBadge.textContent = String(sellerMessages.length);
+            topbarBadge.textContent = String(sellerMessages.length);
+
+            if (!sellerMessages.length) {
+                messagesList.innerHTML = '<div class="message-empty">No buyer messages yet.</div>';
+                return;
+            }
+
+            messagesList.innerHTML = sellerMessages.slice(0, 12).map(msg => {
+                return `
+                    <article class="message-item">
+                        <div class="message-item-top">
+                            <strong>${msg.buyerName || 'Buyer'}</strong>
+                            <span>${formatMessageTime(msg.sentAt)}</span>
+                        </div>
+                        <div class="message-item-meta">${msg.productName || 'Sneaker Listing'} • Size: ${msg.selectedSize || 'Not selected'}</div>
+                        <p>${msg.message || ''}</p>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        renderSellerMessages();
+
+        function readJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (error) {
+                return fallback;
+            }
+        }
+
+        function toCurrency(value) {
+            return '£' + Math.round(Number(value) || 0).toLocaleString('en-GB');
+        }
+
+        function getSellerStorageKey() {
+            const sellerName = (localStorage.getItem('userName') || 'SneakerVault').trim().toLowerCase();
+            return 'sellerInventoryData:' + sellerName;
+        }
+
+        function getInventoryItems() {
+            const items = readJson(getSellerStorageKey(), []);
+            return Array.isArray(items) ? items : [];
+        }
+
+        function getAverageRating() {
+            const sellerName = (localStorage.getItem('userName') || 'SneakerVault').trim().toLowerCase();
+            const reviews = readJson('sellerReviews', []);
+            const sellerReviews = Array.isArray(reviews)
+                ? reviews.filter(review => (review.sellerName || '').trim().toLowerCase() === sellerName)
+                : [];
+
+            if (!sellerReviews.length) return 4.8;
+
+            const total = sellerReviews.reduce((sum, review) => {
+                const rating = Number(review.rating);
+                return sum + (Number.isFinite(rating) ? rating : 0);
+            }, 0);
+
+            const avg = total / sellerReviews.length;
+            return Number.isFinite(avg) && avg > 0 ? avg : 4.8;
+        }
+
+        function getLastSevenMonths() {
+            const months = [];
+            const now = new Date();
+
+            for (let i = 6; i >= 0; i -= 1) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                const label = d.toLocaleString('en-GB', { month: 'short' });
+                months.push({ key, label });
+            }
+
+            return months;
+        }
+
+        function buildRevenueSeries() {
+            const months = getLastSevenMonths();
+            const totals = new Map(months.map(month => [month.key, 0]));
+            const history = readJson('sellerPayoutHistory', []);
+
+            if (Array.isArray(history)) {
+                history.forEach(item => {
+                    const amount = Number(item.amount);
+                    const parsedDate = new Date(item.date);
+                    if (!Number.isFinite(amount) || Number.isNaN(parsedDate.getTime())) return;
+
+                    const key = parsedDate.getFullYear() + '-' + String(parsedDate.getMonth() + 1).padStart(2, '0');
+                    if (!totals.has(key)) return;
+
+                    totals.set(key, totals.get(key) + amount);
+                });
+            }
+
+            const values = months.map(month => Math.round(totals.get(month.key) || 0));
+            const hasRealData = values.some(value => value > 0);
+
+            return {
+                labels: months.map(month => month.label),
+                values: hasRealData ? values : [210, 310, 260, 420, 370, 395, 430]
+            };
+        }
+
+        function updateDashboardMetrics() {
+            const inventory = getInventoryItems();
+            const activeListings = inventory.filter(item => String(item.status || '').toLowerCase() !== 'sold').length;
+
+            const prices = inventory
+                .map(item => Number(item.price))
+                .filter(value => Number.isFinite(value) && value > 0);
+
+            const avgPrice = prices.length
+                ? prices.reduce((sum, value) => sum + value, 0) / prices.length
+                : 234;
+
+            const summary = readJson('sellerPayoutSummary', {
+                availableBalance: 937,
+                pendingPayouts: 937,
+                totalPaidOut: 2137
+            });
+
+            const revenueSeries = buildRevenueSeries().values;
+            const currentMonthRevenue = revenueSeries[revenueSeries.length - 1] || 0;
+            const prevMonthRevenue = revenueSeries[revenueSeries.length - 2] || 0;
+
+            const salesThisMonth = Math.max(0, Math.round(currentMonthRevenue / Math.max(1, avgPrice)));
+            const salesChangePct = prevMonthRevenue > 0
+                ? ((currentMonthRevenue - prevMonthRevenue) / prevMonthRevenue) * 100
+                : (salesThisMonth > 0 ? 100 : 0);
+
+            const rating = getAverageRating();
+            const pendingOrders = Math.max(0, Math.round(salesThisMonth * 0.5));
+
+            const activeListingsEl = document.getElementById('metric-active-listings');
+            const salesThisMonthEl = document.getElementById('metric-sales-this-month');
+            const totalRevenueEl = document.getElementById('metric-total-revenue');
+            const avgSalePriceEl = document.getElementById('metric-avg-sale-price');
+            const sellerRatingEl = document.getElementById('metric-seller-rating');
+            const salesChangeEl = document.getElementById('metric-sales-change');
+            const revenueChangeEl = document.getElementById('metric-revenue-change');
+            const pendingOrdersTextEl = document.getElementById('pending-orders-text');
+            const availableBalanceTextEl = document.getElementById('available-balance-text');
+
+            if (activeListingsEl) activeListingsEl.textContent = String(activeListings);
+            if (salesThisMonthEl) salesThisMonthEl.textContent = String(salesThisMonth);
+            if (totalRevenueEl) totalRevenueEl.textContent = toCurrency(summary.availableBalance || 0);
+            if (avgSalePriceEl) avgSalePriceEl.textContent = toCurrency(avgPrice);
+            if (sellerRatingEl) sellerRatingEl.textContent = rating.toFixed(1);
+
+            const salesUp = salesChangePct >= 0;
+            const salesText = (salesUp ? '↑ ' : '↓ ') + Math.abs(salesChangePct).toFixed(1) + '% vs last month';
+            const revenueUp = (summary.availableBalance || 0) >= (summary.pendingPayouts || 0);
+            const revenueText = (revenueUp ? '↑ ' : '↓ ') + Math.abs(salesChangePct * 0.7).toFixed(1) + '% vs last month';
+
+            if (salesChangeEl) {
+                salesChangeEl.textContent = salesText;
+                salesChangeEl.style.color = salesUp ? '#22c55e' : '#ef4444';
+            }
+
+            if (revenueChangeEl) {
+                revenueChangeEl.textContent = revenueText;
+                revenueChangeEl.style.color = revenueUp ? '#22c55e' : '#ef4444';
+            }
+
+            if (pendingOrdersTextEl) {
+                pendingOrdersTextEl.textContent = pendingOrders + ' orders awaiting shipment';
+            }
+
+            if (availableBalanceTextEl) {
+                availableBalanceTextEl.textContent = toCurrency(summary.availableBalance || 0) + ' ready for payout';
+            }
+        }
+
+        updateDashboardMetrics();
+
+        // Bar chart with thin bars
+        const chartData = buildRevenueSeries();
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartData.labels,
+                datasets: [{
+                    data: chartData.values,
+                    backgroundColor: '#e3000f',
+                    borderRadius: 6,
+                    borderSkipped: false,
+                    barThickness: 28
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1e2a',
+                        titleColor: '#8891aa',
+                        bodyColor: '#fff',
+                        borderColor: '#252a38',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: ctx => ' £' + ctx.parsed.y
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#8891aa', font: { family: 'Space Grotesk', size: 12 } },
+                        border: { display: false }
+                    },
+                    y: {
+                        grid: { color: '#1e2230' },
+                        ticks: { color: '#8891aa', font: { family: 'Space Grotesk', size: 11 }, callback: v => '£' + v },
+                        border: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

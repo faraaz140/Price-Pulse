@@ -1,0 +1,186 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    background: #040810;
+    color: #e9edf6;
+}
+
+.confirm-topbar {
+    height: 72px;
+    border-bottom: 1px solid #1f2a3a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+}
+
+.confirm-brand img {
+    height: 34px;
+    width: auto;
+}
+
+.topbar-basket-link {
+    color: #d6e1f1;
+    text-decoration: none;
+    border: 1px solid #2f415b;
+    background: #1a2a42;
+    border-radius: 10px;
+    padding: 8px 14px 8px 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.topbar-basket-link span {
+    margin-left: 8px;
+    background: #e3000f;
+    color: #fff;
+    border-radius: 999px;
+    min-width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0 5px;
+}
+
+.confirm-shell {
+    min-height: calc(100vh - 72px);
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+}
+
+.confirm-card {
+    width: min(920px, 100%);
+    background: #0f1a2e;
+    border: 1px solid #22324a;
+    border-radius: 16px;
+    padding: 26px;
+}
+
+.confirm-badge {
+    display: inline-block;
+    background: rgba(22, 209, 108, 0.18);
+    border: 1px solid rgba(22, 209, 108, 0.35);
+    color: #16d16c;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
+    margin-bottom: 12px;
+}
+
+.confirm-card h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 2rem;
+}
+
+.confirm-sub {
+    margin: 10px 0 0;
+    color: #a6b6cc;
+    font-size: 1rem;
+}
+
+.confirm-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.confirm-block {
+    background: #1a2a43;
+    border: 1px solid #2b405f;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.confirm-block h2 {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: 1.05rem;
+}
+
+.confirm-block p {
+    margin: 6px 0;
+    color: #dbe3f1;
+}
+
+.confirm-block strong {
+    color: #a6b6cc;
+    font-weight: 600;
+}
+
+.optional-line:empty {
+    display: none;
+}
+
+.confirm-email-note {
+    margin-top: 16px;
+    background: #1c2e4a;
+    border: 1px solid #2e4465;
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.confirm-email-note p {
+    margin: 0;
+    color: #dce5f4;
+}
+
+.confirm-actions {
+    margin-top: 18px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+#track-order-btn {
+    border: none;
+    background: #e3000f;
+    color: #fff;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 12px 18px;
+    cursor: pointer;
+}
+
+#track-order-btn:hover {
+    background: #b9000d;
+}
+
+.back-home-link {
+    color: #9fb2cd;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.back-home-link:hover {
+    color: #fff;
+}
+
+@media (max-width: 760px) {
+    .confirm-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .confirm-card h1 {
+        font-size: 1.65rem;
+    }
+
+    .confirm-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #track-order-btn {
+        width: 100%;
+    }
+}

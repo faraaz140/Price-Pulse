@@ -1,0 +1,332 @@
+/* ── TOP EARNINGS CARDS ── */
+.pay-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.pay-card {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    padding: 22px 24px;
+}
+
+.pay-card.green {
+    background: #16a34a;
+    border-color: #16a34a;
+}
+
+.pay-card-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+}
+
+.pay-card.green .pay-card-label { color: rgba(255,255,255,0.85); }
+.pay-card:not(.green) .pay-card-label { color: #8891aa; }
+.pay-card-label i { font-size: 0.9rem; }
+
+.pay-card-amount {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+.pay-card-sub { font-size: 0.78rem; }
+.pay-card.green .pay-card-sub      { color: rgba(255,255,255,0.7); }
+.pay-card:not(.green) .pay-card-sub { color: #8891aa; }
+
+.payout-req-btn {
+    width: 100%;
+    padding: 10px;
+    background: #fff;
+    color: #16a34a;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s;
+}
+
+.payout-req-btn:hover { opacity: 0.9; }
+
+/* ── SECTION CARDS ── */
+.section-card {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    padding: 20px 24px;
+}
+
+.section-card h3 { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 14px; }
+
+/* ── PAYOUT METHODS ── */
+.pay-method {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #1e2230;
+    margin-bottom: 10px;
+}
+
+.pay-method.primary-method { border-color: #16a34a; }
+
+.pay-method-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.pay-method-icon.blue   { background: #2563eb; }
+.pay-method-icon.purple { background: #7c3aed; }
+
+.pay-method-name { font-weight: 600; color: #e4e6ee; font-size: 0.88rem; }
+.pay-method-sub  { font-size: 0.75rem; color: #8891aa; }
+
+.primary-badge {
+    margin-left: auto;
+    color: #22c55e;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.set-primary-link {
+    margin-left: auto;
+    color: #8891aa;
+    font-size: 0.78rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    text-decoration: underline;
+}
+
+.set-primary-link:hover { color: #c4c9d8; }
+
+.add-method-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: 1px dashed #2a2f40;
+    border-radius: 10px;
+    color: #8891aa;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, color 0.15s;
+    text-align: center;
+}
+
+.add-method-btn:hover { border-color: #3b3f52; color: #c4c9d8; }
+
+.payout-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 1300;
+}
+
+.payout-modal-overlay.open {
+    display: flex;
+}
+
+.payout-modal {
+    width: min(480px, 100%);
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+}
+
+.payout-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.payout-modal-header h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.05rem;
+}
+
+.payout-modal-header p {
+    margin: 6px 0 0;
+    color: #8891aa;
+    font-size: 0.8rem;
+}
+
+.payout-modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #2a2f40;
+    background: transparent;
+    color: #8891aa;
+    cursor: pointer;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.payout-modal-close:hover {
+    color: #fff;
+    border-color: #3b3f52;
+}
+
+.payout-method-form {
+    display: grid;
+    gap: 14px;
+}
+
+.payout-method-form label {
+    display: grid;
+    gap: 8px;
+    color: #e4e6ee;
+    font-size: 0.84rem;
+    font-weight: 500;
+}
+
+.payout-method-form input,
+.payout-method-form select {
+    width: 100%;
+    border: 1px solid #2a2f40;
+    background: #0f131d;
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+
+.payout-method-form input:focus,
+.payout-method-form select:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.checkbox-row {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    color: #c4c9d8;
+    font-weight: 400 !important;
+}
+
+.checkbox-row input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.payout-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.payout-modal-secondary,
+.payout-modal-primary {
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+
+.payout-modal-secondary {
+    border: 1px solid #2a2f40;
+    background: transparent;
+    color: #c4c9d8;
+}
+
+.payout-modal-secondary:hover {
+    border-color: #3b3f52;
+    color: #fff;
+}
+
+.payout-modal-primary {
+    border: 1px solid #2563eb;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 600;
+}
+
+.payout-modal-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+/* ── PAYOUT HISTORY TABLE ── */
+.pay-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.pay-table th {
+    padding: 10px 0;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #8891aa;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #1e2230;
+}
+
+.pay-table td {
+    padding: 14px 0;
+    border-bottom: 1px solid #1a1e2a;
+    color: #c4c9d8;
+    vertical-align: middle;
+}
+
+.pay-table td:first-child { padding-right: 16px; }
+.pay-table tbody tr:last-child td { border-bottom: none; }
+
+.pay-amount { font-weight: 700; color: #fff; }
+
+.pay-method-cell {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.pay-method-cell i { color: #8891aa; }
+
+.pay-status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.pay-status-badge.completed { background: rgba(34,197,94,0.15);   color: #22c55e; }
+.pay-status-badge.pending   { background: rgba(251,191,36,0.15);  color: #fbbf24; }
+
+.pay-txid { font-size: 0.78rem; color: #8891aa; }

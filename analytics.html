@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="analytics.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="seller-messages.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='seller-dashboard.html'">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item" onclick="window.location.href='my-listings.html'">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item" onclick="window.location.href='add-new-listing.html'">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item" onclick="window.location.href='sales-orders.html'">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item" onclick="window.location.href='market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge">3</span>
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item" onclick="window.location.href='payouts.html'">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge">3</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>Analytics</h2>
+                <p>Track your performance and sales insights</p>
+            </div>
+
+            <!-- Metric cards -->
+            <div class="an-metrics">
+                <div class="an-metric-card">
+                    <div class="an-metric-top">
+                        <div class="an-metric-icon blue"><i class="bi bi-eye"></i></div>
+                        <span class="an-change">+15%</span>
+                    </div>
+                    <div class="an-metric-value">32,450</div>
+                    <div class="an-metric-label">Total Views</div>
+                </div>
+                <div class="an-metric-card">
+                    <div class="an-metric-top">
+                        <div class="an-metric-icon green"><i class="bi bi-cart3"></i></div>
+                        <span class="an-change">+8%</span>
+                    </div>
+                    <div class="an-metric-value">£6,012</div>
+                    <div class="an-metric-label">Total Sales Value</div>
+                </div>
+                <div class="an-metric-card">
+                    <div class="an-metric-top">
+                        <div class="an-metric-icon purple"><i class="bi bi-graph-up-arrow"></i></div>
+                        <span class="an-change">+2.1%</span>
+                    </div>
+                    <div class="an-metric-value">18.5%</div>
+                    <div class="an-metric-label">Conversion Rate</div>
+                </div>
+                <div class="an-metric-card">
+                    <div class="an-metric-top">
+                        <div class="an-metric-icon orange"><i class="bi bi-currency-dollar"></i></div>
+                        <span class="an-change">+5%</span>
+                    </div>
+                    <div class="an-metric-value">£234</div>
+                    <div class="an-metric-label">Avg. Sale Price</div>
+                </div>
+            </div>
+
+            <!-- Revenue & Views chart -->
+            <div class="an-chart-card">
+                <div class="an-chart-header">
+                    <div>
+                        <h3>Revenue &amp; Views Over Time</h3>
+                    </div>
+                </div>
+                <div class="an-chart-wrap">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Most Profitable Sneakers -->
+            <div class="profit-card">
+                <h3>Most Profitable Sneakers</h3>
+
+                <div class="profit-row">
+                    <div class="profit-rank">1</div>
+                    <div>
+                        <div class="profit-name">Jordan 1 Retro High Chicago</div>
+                        <div class="profit-sub">2 units sold</div>
+                    </div>
+                    <div class="profit-right">
+                        <div class="profit-amount">£624</div>
+                        <div class="profit-views">1247 views</div>
+                    </div>
+                </div>
+
+                <div class="profit-row">
+                    <div class="profit-rank">2</div>
+                    <div>
+                        <div class="profit-name">Yeezy Boost 350 V2 Onyx</div>
+                        <div class="profit-sub">1 units sold</div>
+                    </div>
+                    <div class="profit-right">
+                        <div class="profit-amount">£195</div>
+                        <div class="profit-views">823 views</div>
+                    </div>
+                </div>
+
+                <div class="profit-row">
+                    <div class="profit-rank">3</div>
+                    <div>
+                        <div class="profit-name">Dunk Low Panda</div>
+                        <div class="profit-sub">1 units sold</div>
+                    </div>
+                    <div class="profit-right">
+                        <div class="profit-amount">£145</div>
+                        <div class="profit-views">654 views</div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const role = localStorage.getItem('userRole');
+        if (role !== 'seller') window.location.href = 'login.html';
+
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+
+        // Revenue & Views grouped bar chart
+        const ctx = document.getElementById('analyticsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+                datasets: [
+                    {
+                        label: 'Revenue',
+                        data: [820, 1240, 1050, 1680, 1480, 1580, 1720],
+                        backgroundColor: '#22c55e',
+                        borderRadius: 5,
+                        borderSkipped: false,
+                        barThickness: 22
+                    },
+                    {
+                        label: 'Views',
+                        data: [1200, 1800, 1500, 2200, 2000, 2100, 2400],
+                        backgroundColor: '#60a5fa',
+                        borderRadius: 5,
+                        borderSkipped: false,
+                        barThickness: 22
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            color: '#8891aa',
+                            font: { family: 'Space Grotesk', size: 12 },
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 16
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1e2a',
+                        titleColor: '#8891aa',
+                        bodyColor: '#fff',
+                        borderColor: '#252a38',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#8891aa', font: { family: 'Space Grotesk', size: 12 } },
+                        border: { display: false }
+                    },
+                    y: {
+                        grid: { color: '#1e2230' },
+                        ticks: { color: '#8891aa', font: { family: 'Space Grotesk', size: 11 } },
+                        border: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

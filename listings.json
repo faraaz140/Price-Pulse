@@ -1,0 +1,233 @@
+{
+  "users": [
+    {
+      "userId": 1,
+      "username": "SneakerKing92",
+      "email": "sneaker.king@example.com",
+      "reputation": 4.8,
+      "verified": true,
+      "location": "London, UK"
+    },
+    {
+      "userId": 2,
+      "username": "AirMaxCollector",
+      "email": "airmaxfan@example.com",
+      "reputation": 4.6,
+      "verified": true,
+      "location": "Manchester, UK"
+    },
+    {
+      "userId": 3,
+      "username": "JordanVintage",
+      "email": "jordan.vintage@example.com",
+      "reputation": 4.9,
+      "verified": true,
+      "location": "Birmingham, UK"
+    },
+    {
+      "userId": 4,
+      "username": "YeezyDealer",
+      "email": "yeezy.deals@example.com",
+      "reputation": 4.7,
+      "verified": true,
+      "location": "Leeds, UK"
+    }
+  ],
+  "sneakers": [
+    {
+      "sneakerId": 1,
+      "brand": "Adidas",
+      "model": "Adidas-Yeezy-Boost-350-V2-Core-Black-Red-2017",
+      "colorway": "Core Black Red",
+      "releaseYear": 2017,
+      "retailPrice": 220,
+      "imageUrl": "air-force-1-low.jpg"
+    },
+    {
+      "sneakerId": 2,
+      "brand": "Off-White",
+      "model": "Air-Jordan-1-Retro-High-Off-White-Chicago",
+      "colorway": "Chicago",
+      "releaseYear": 2024,
+      "retailPrice": 180,
+      "imageUrl": "jordan1.jpg"
+    },
+    {
+      "sneakerId": 3,
+      "brand": "Nike",
+      "model": "Nike-Blazer-Mid-Off-White",
+      "colorway": "Wolf Grey",
+      "releaseYear": 2022,
+      "retailPrice": 210,
+      "imageUrl": "air-jordan-4-retro.png"
+    },
+    {
+      "sneakerId": 4,
+      "brand": "Nike",
+      "model": "Nike-Air-Max-90-Off-White",
+      "colorway": "Desert Ore",
+      "releaseYear": 2023,
+      "retailPrice": 140,
+      "imageUrl": "air-max-90.jpg"
+    },
+    {
+      "sneakerId": 5,
+      "brand": "Adidas",
+      "model": "adidas-Yeezy-Boost-350-V2-Butter",
+      "colorway": "Butter",
+      "releaseYear": 2018,
+      "retailPrice": 220,
+      "imageUrl": "dunk-low.jpg"
+    },
+    {
+      "sneakerId": 6,
+      "brand": "Nike",
+      "model": "Nike-Air-VaporMax-Off-White",
+      "colorway": "Black",
+      "releaseYear": 2021,
+      "retailPrice": 150,
+      "imageUrl": "travis-jordan.jpg"
+    },
+    {
+      "sneakerId": 7,
+      "brand": "Adidas",
+      "model": "Adidas-Yeezy-Boost-350-V2-Zebra",
+      "colorway": "Zebra",
+      "releaseYear": 2022,
+      "retailPrice": 230,
+      "imageUrl": "yeezy.jpg"
+    },
+    {
+      "sneakerId": 8,
+      "brand": "Nike",
+      "model": "Nike-Air-Presto-Off-White",
+      "colorway": "White",
+      "releaseYear": 2023,
+      "retailPrice": 120,
+      "imageUrl": "new-balance-550.jpg"
+    }
+  ],
+  "listings": [
+    {
+      "listingId": 1,
+      "sneakerId": 2,
+      "userId": 1,
+      "listingPrice": 312,
+      "size": "10",
+      "condition": "Near Mint",
+      "dateCreated": "2024-03-01",
+      "quantity": 1,
+      "status": "Active"
+    },
+    {
+      "listingId": 2,
+      "sneakerId": 2,
+      "userId": 3,
+      "listingPrice": 305,
+      "size": "9",
+      "condition": "Like New",
+      "dateCreated": "2024-03-02",
+      "quantity": 1,
+      "status": "Active"
+    },
+    {
+      "listingId": 3,
+      "sneakerId": 7,
+      "userId": 4,
+      "listingPrice": 195,
+      "size": "8",
+      "condition": "Worn",
+      "dateCreated": "2024-03-03",
+      "quantity": 2,
+      "status": "Active"
+    },
+    {
+      "listingId": 4,
+      "sneakerId": 7,
+      "userId": 2,
+      "listingPrice": 210,
+      "size": "10",
+      "condition": "Like New",
+      "dateCreated": "2024-03-04",
+      "quantity": 1,
+      "status": "Active"
+    },
+    {
+      "listingId": 5,
+      "sneakerId": 5,
+      "userId": 1,
+      "listingPrice": 145,
+      "size": "11",
+      "condition": "Like New",
+      "dateCreated": "2024-03-05",
+      "quantity": 3,
+      "status": "Active"
+    },
+    {
+      "listingId": 6,
+      "sneakerId": 5,
+      "userId": 3,
+      "listingPrice": 142,
+      "size": "9",
+      "condition": "Worn",
+      "dateCreated": "2024-03-06",
+      "quantity": 1,
+      "status": "Active"
+    },
+    {
+      "listingId": 7,
+      "sneakerId": 6,
+      "userId": 2,
+      "listingPrice": 825,
+      "size": "10",
+      "condition": "Near Mint",
+      "dateCreated": "2024-03-07",
+      "quantity": 1,
+      "status": "Active"
+    },
+    {
+      "listingId": 8,
+      "sneakerId": 8,
+      "userId": 4,
+      "listingPrice": 168,
+      "size": "8",
+      "condition": "Like New",
+      "dateCreated": "2024-03-08",
+      "quantity": 2,
+      "status": "Active"
+    },
+    {
+      "listingId": 9,
+      "sneakerId": 1,
+      "userId": 1,
+      "listingPrice": 125,
+      "size": "12",
+      "condition": "Like New",
+      "dateCreated": "2024-03-09",
+      "quantity": 1,
+      "status": "Active"
+    },
+    {
+      "listingId": 10,
+      "sneakerId": 3,
+      "userId": 3,
+      "listingPrice": 285,
+      "size": "11",
+      "condition": "Near Mint",
+      "dateCreated": "2024-03-10",
+      "quantity": 1,
+      "status": "Active"
+    },
+    {
+      "listingId": 11,
+      "sneakerId": 4,
+      "userId": 2,
+      "listingPrice": 158,
+      "size": "10",
+      "condition": "Like New",
+      "dateCreated": "2024-03-11",
+      "quantity": 2,
+      "status": "Active"
+    }
+  ]
+}

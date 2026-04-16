@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – My Listings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="my-listings.css">
+    <script src="seller-messages.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='seller-dashboard.html'">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item" onclick="window.location.href='add-new-listing.html'">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item" onclick="window.location.href='sales-orders.html'">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item" onclick="window.location.href='market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge">3</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='analytics.html'">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item" onclick="window.location.href='payouts.html'">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge">3</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="content">
+
+            <!-- Heading -->
+            <div class="page-heading">
+                <h2>My Listings</h2>
+                <p>Manage all your sneaker listings</p>
+            </div>
+
+            <!-- Search + filters -->
+            <div class="listings-toolbar">
+                <div class="listings-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="listings-search-input" placeholder="Search by sneaker name, brand, or colorway...">
+                </div>
+                <select class="listings-filter" id="status-filter">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Sold">Sold</option>
+                    <option value="Paused">Paused</option>
+                </select>
+                <select class="listings-filter" id="sort-filter">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="price-low">Price: Low to High</option>
+                </select>
+            </div>
+
+            <!-- Stat strips -->
+            <div class="listings-stats">
+                <div class="stat-strip">
+                    <span class="stat-number" id="stat-active">4</span>
+                    <span class="stat-label">Active Listings</span>
+                </div>
+                <div class="stat-strip">
+                    <span class="stat-number" id="stat-sold">1</span>
+                    <span class="stat-label">Sold</span>
+                </div>
+                <div class="stat-strip">
+                    <span class="stat-number" id="stat-paused">1</span>
+                    <span class="stat-label">Paused</span>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="listings-table-wrap">
+                <table class="listings-table">
+                    <thead>
+                        <tr>
+                            <th>Sneaker</th>
+                            <th>Size</th>
+                            <th>Condition</th>
+                            <th>Price</th>
+                            <th>Market</th>
+                            <th>Qty</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listings-tbody">
+                        <!-- rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Guard: seller only
+        if (localStorage.getItem('userRole') !== 'seller') {
+            window.location.href = 'login.html';
+        }
+
+        // Populate user info
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+
+        // ── Sample listings data ──
+        const listings = [
+            {
+                image: 'jordan 1 barely orange.jfif',
+                name: 'Jordan 1 Retro High',
+                brand: 'Nike',
+                colorway: 'Chicago Lost & Found',
+                size: 10,
+                condition: 'New',
+                price: 312,
+                market: 308,
+                marketDiff: +4,
+                qty: 2,
+                status: 'Active',
+                date: '01/03/2026'
+            },
+            {
+                image: 'dunk-low.jpg',
+                name: 'Dunk Low',
+                brand: 'Nike',
+                colorway: 'Panda',
+                size: 9.5,
+                condition: 'Like New',
+                price: 145,
+                market: 142,
+                marketDiff: -3,
+                qty: 1,
+                status: 'Active',
+                date: '28/02/2026'
+            },
+            {
+                image: 'new-balance-550.jpg',
+                name: 'New Balance 550',
+                brand: 'New Balance',
+                colorway: 'White Green',
+                size: 11,
+                condition: 'New',
+                price: 168,
+                market: 165,
+                marketDiff: +3,
+                qty: 3,
+                status: 'Active',
+                date: '25/02/2026'
+            },
+            {
+                image: 'air-force-1-low.jpg',
+                name: 'Air Force 1 Low',
+                brand: 'Nike',
+                colorway: 'Triple White',
+                size: 8.5,
+                condition: 'New',
+                price: 125,
+                market: 123,
+                marketDiff: +2,
+                qty: 5,
+                status: 'Active',
+                date: '20/02/2026'
+            },
+            {
+                image: 'yeezy.jpg',
+                name: 'Yeezy Boost 350 V2',
+                brand: 'Adidas',
+                colorway: 'Onyx',
+                size: 10.5,
+                condition: 'New',
+                price: 195,
+                market: 192,
+                marketDiff: +3,
+                qty: 1,
+                status: 'Sold',
+                date: '15/02/2026'
+            },
+            {
+                image: 'air-max-90.jpg',
+                name: 'Air Max 90',
+                brand: 'Nike',
+                colorway: 'Infrared',
+                size: 9,
+                condition: 'Like New',
+                price: 158,
+                market: 155,
+                marketDiff: -3,
+                qty: 0,
+                status: 'Paused',
+                date: '10/02/2026'
+            }
+        ];
+
+        function conditionClass(c) {
+            if (c === 'New') return 'cond-new';
+            if (c === 'Like New') return 'cond-likenew';
+            if (c === 'Used') return 'cond-used';
+            return 'cond-used';
+        }
+
+        function statusClass(s) {
+            if (s === 'Active') return 'status-active';
+            if (s === 'Sold')   return 'status-sold';
+            if (s === 'Paused') return 'status-paused';
+            return '';
+        }
+
+        function buildRows(data) {
+            const tbody = document.getElementById('listings-tbody');
+            tbody.innerHTML = '';
+            data.forEach(item => {
+                const diffSign = item.marketDiff >= 0 ? '+' : '';
+                const diffClass = item.marketDiff >= 0 ? 'diff-up' : 'diff-down';
+                const pauseBtn = item.status !== 'Sold'
+                    ? `<button class="action-icon" title="Pause/Resume"><i class="bi bi-pause-circle"></i></button>`
+                    : '';
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr>
+                        <td>
+                            <div class="sneaker-cell">
+                                <img class="sneaker-thumb" src="${item.image}" alt="${item.name}">
+                                <div>
+                                    <div class="sneaker-name">${item.name}</div>
+                                    <div class="sneaker-sub">${item.brand} – ${item.colorway}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${item.size}</td>
+                        <td><span class="cond-badge ${conditionClass(item.condition)}">${item.condition}</span></td>
+                        <td class="price-cell">£${item.price}</td>
+                        <td>
+                            <div class="market-cell">
+                                <span>£${item.market}</span>
+                                <span class="${diffClass}">${diffSign}£${Math.abs(item.marketDiff)}</span>
+                            </div>
+                        </td>
+                        <td>${item.qty}</td>
+                        <td><span class="status-badge ${statusClass(item.status)}">${item.status}</span></td>
+                        <td class="date-cell">${item.date}</td>
+                        <td>
+                            <div class="actions-cell">
+                                <button class="action-icon" title="View"><i class="bi bi-eye"></i></button>
+                                <button class="action-icon" title="Edit"><i class="bi bi-pencil-square"></i></button>
+                                ${pauseBtn}
+                                <button class="action-icon action-delete" title="Delete"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('listings-search-input').value.toLowerCase();
+            const status = document.getElementById('status-filter').value;
+            const sort   = document.getElementById('sort-filter').value;
+
+            let filtered = listings.filter(item => {
+                const matchSearch = !search ||
+                    item.name.toLowerCase().includes(search) ||
+                    item.brand.toLowerCase().includes(search) ||
+                    item.colorway.toLowerCase().includes(search);
+                const matchStatus = !status || item.status === status;
+                return matchSearch && matchStatus;
+            });
+
+            filtered = [...filtered].sort((a, b) => {
+                if (sort === 'newest')     return new Date(b.date.split('/').reverse().join('-')) - new Date(a.date.split('/').reverse().join('-'));
+                if (sort === 'oldest')     return new Date(a.date.split('/').reverse().join('-')) - new Date(b.date.split('/').reverse().join('-'));
+                if (sort === 'price-high') return b.price - a.price;
+                if (sort === 'price-low')  return a.price - b.price;
+                return 0;
+            });
+
+            buildRows(filtered);
+
+            document.getElementById('stat-active').textContent = listings.filter(l => l.status === 'Active').length;
+            document.getElementById('stat-sold').textContent   = listings.filter(l => l.status === 'Sold').length;
+            document.getElementById('stat-paused').textContent = listings.filter(l => l.status === 'Paused').length;
+        }
+
+        document.getElementById('listings-search-input').addEventListener('input', applyFilters);
+        document.getElementById('status-filter').addEventListener('change', applyFilters);
+        document.getElementById('sort-filter').addEventListener('change', applyFilters);
+
+        // Initial render
+        applyFilters();
+    </script>
+</body>
+</html>

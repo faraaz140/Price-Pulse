@@ -1,0 +1,138 @@
+/* ── FORM CARDS ── */
+.settings-card {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.settings-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-card h3 i { color: #8891aa; }
+
+/* ── FORM GRID ── */
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+}
+
+.form-field             { display: flex; flex-direction: column; gap: 5px; }
+.form-field.full-col    { grid-column: 1 / -1; }
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: #8891aa;
+    font-weight: 500;
+}
+
+.form-label i { font-size: 0.8rem; }
+
+.form-input,
+.form-textarea {
+    background: #0e1118;
+    border: 1px solid #1e2230;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    color: #e4e6ee;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    outline: none;
+}
+
+.form-input:focus,
+.form-textarea:focus { border-color: #3b3f52; }
+
+.form-textarea { resize: vertical; min-height: 90px; }
+
+/* ── SAVE / UPDATE BUTTONS ── */
+.settings-save-btn {
+    padding: 9px 20px;
+    background: #e3000f;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+}
+
+.settings-save-btn:hover { background: #c0000d; }
+
+/* ── NOTIFICATION TOGGLES ── */
+.notif-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #1e2230;
+    margin-bottom: 8px;
+}
+
+.notif-item:last-child { margin-bottom: 0; }
+
+.notif-title { font-size: 0.88rem; font-weight: 600; color: #e4e6ee; }
+.notif-sub   { font-size: 0.75rem; color: #8891aa; margin-top: 2px; }
+
+.notif-checkbox {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid #2a2f40;
+    background: #0e1118;
+    cursor: pointer;
+    accent-color: #e3000f;
+    flex-shrink: 0;
+}
+
+/* ── VERIFIED SELLER BANNER ── */
+.verified-banner {
+    background: #16a34a;
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.verified-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.verified-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.verified-sub   { font-size: 0.8rem; color: rgba(255,255,255,0.85); margin-bottom: 10px; }
+
+.verified-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.verified-tag {
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}

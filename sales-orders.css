@@ -1,0 +1,139 @@
+/* ── STAT STRIPS ── */
+.so-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.so-stat-strip {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.so-stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+}
+
+.so-stat-number.green  { color: #22c55e; }
+.so-stat-number.blue   { color: #60a5fa; }
+.so-stat-number.purple { color: #a78bfa; }
+
+.so-stat-label {
+    font-size: 0.75rem;
+    color: #8891aa;
+}
+
+/* ── TABLE ── */
+.so-table-wrap {
+    background: #12151c;
+    border: 1px solid #1e2230;
+    border-radius: 12px;
+    overflow: auto;
+}
+
+.so-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.so-table thead tr {
+    border-bottom: 1px solid #1e2230;
+}
+
+.so-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #8891aa;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.so-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #1a1e2a;
+    color: #e4e6ee;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.so-table tbody tr:last-child td { border-bottom: none; }
+.so-table tbody tr:hover td { background: #161a24; }
+
+.order-id   { font-size: 0.76rem; color: #8891aa; }
+.buyer-name { color: #c4c9d8; }
+.sale-price { font-weight: 700; color: #fff; }
+.date-cell  { font-size: 0.78rem; color: #8891aa; }
+
+/* ── SNEAKER CELL ── */
+.sneaker-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sneaker-thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #1a1e2a;
+    flex-shrink: 0;
+}
+
+.sneaker-name {
+    font-weight: 600;
+    color: #e4e6ee;
+}
+
+/* ── SHIPPING BADGES ── */
+.ship-badge,
+.pay-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.ship-badge.delivered { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.ship-badge.shipped   { background: rgba(59,130,246,0.15);  color: #60a5fa; }
+.ship-badge.pending   { background: rgba(249,115,22,0.15);  color: #fb923c; }
+
+.pay-badge.completed  { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.pay-badge.pending    { background: rgba(249,115,22,0.15);  color: #fb923c; }
+
+/* ── ACTION ICONS ── */
+.actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.action-icon {
+    width: 30px;
+    height: 30px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: #8891aa;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+}
+
+.action-icon:hover { background: #1a1e2a; color: #e4e6ee; }

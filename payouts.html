@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Payouts &amp; Earnings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="payouts.css">
+    <script src="seller-messages.js" defer></script>
+    <script src="payouts.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='seller-dashboard.html'">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item" onclick="window.location.href='my-listings.html'">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item" onclick="window.location.href='add-new-listing.html'">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item" onclick="window.location.href='sales-orders.html'">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item" onclick="window.location.href='market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge">3</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='analytics.html'">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge">3</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>Payouts &amp; Earnings</h2>
+                <p>Manage your earnings and payout methods</p>
+            </div>
+
+            <!-- Top earnings cards -->
+            <div class="pay-cards">
+                <div class="pay-card green">
+                    <div class="pay-card-label">
+                        <i class="bi bi-currency-dollar"></i> Available Balance
+                    </div>
+                    <div class="pay-card-amount" id="available-balance-amount">£937</div>
+                    <button class="payout-req-btn" id="request-payout-btn">Request Payout</button>
+                </div>
+                <div class="pay-card">
+                    <div class="pay-card-label">
+                        <i class="bi bi-clock"></i> Pending Payouts
+                    </div>
+                    <div class="pay-card-amount" id="pending-payouts-amount">£937</div>
+                    <div class="pay-card-sub" id="pending-payouts-subtext">Processing soon</div>
+                </div>
+                <div class="pay-card">
+                    <div class="pay-card-label">
+                        <i class="bi bi-check-circle"></i> Total Paid Out
+                    </div>
+                    <div class="pay-card-amount" id="total-paid-out-amount">£2137</div>
+                    <div class="pay-card-sub">Lifetime earnings</div>
+                </div>
+            </div>
+
+            <!-- Payout Methods -->
+            <div class="section-card">
+                <h3>Payout Methods</h3>
+
+                <div id="payout-methods-list"></div>
+
+                <button class="add-method-btn" id="add-method-btn">+ Add New Payout Method</button>
+            </div>
+
+            <!-- Payout History -->
+            <div class="section-card">
+                <h3>Payout History</h3>
+                <table class="pay-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Transaction ID</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payout-history-body"></tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="payout-method-modal-overlay" class="payout-modal-overlay">
+        <div class="payout-modal">
+            <div class="payout-modal-header">
+                <div>
+                    <h3>Add New Payout Method</h3>
+                    <p>Save a new method for future payouts.</p>
+                </div>
+                <button type="button" class="payout-modal-close" id="close-payout-modal-btn" aria-label="Close payout modal">×</button>
+            </div>
+
+            <form id="add-payout-method-form" class="payout-method-form">
+                <label>
+                    Method Type
+                    <select id="payout-method-type" required>
+                        <option value="paypal">PayPal</option>
+                        <option value="bank">Bank Transfer</option>
+                    </select>
+                </label>
+
+                <label>
+                    Display Name
+                    <input type="text" id="payout-method-name" placeholder="e.g. Business PayPal" required>
+                </label>
+
+                <label>
+                    Account Detail
+                    <input type="text" id="payout-method-detail" placeholder="e.g. seller@example.com or ****4321" required>
+                </label>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="payout-method-primary">
+                    Make this my primary payout method
+                </label>
+
+                <div class="payout-modal-actions">
+                    <button type="button" class="payout-modal-secondary" id="cancel-payout-modal-btn">Cancel</button>
+                    <button type="submit" class="payout-modal-primary">Save Method</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const role = localStorage.getItem('userRole');
+        if (role !== 'seller') window.location.href = 'login.html';
+
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

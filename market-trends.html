@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Market Trends</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="market-trends.css">
+    <script src="seller-messages.js" defer></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Seller Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='seller-dashboard.html'">
+                <i class="bi bi-grid"></i> Dashboard Overview
+            </button>
+            <button class="nav-item" onclick="window.location.href='my-listings.html'">
+                <i class="bi bi-tag"></i> My Listings
+            </button>
+            <button class="nav-item" onclick="window.location.href='add-new-listing.html'">
+                <i class="bi bi-plus-circle"></i> Add New Listing
+            </button>
+            <button class="nav-item" onclick="window.location.href='sales-orders.html'">
+                <i class="bi bi-receipt"></i> Sales &amp; Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <i class="bi bi-box-seam"></i> Inventory
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item">
+                <i class="bi bi-chat-dots"></i> Messages
+                <span class="badge">3</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='analytics.html'">
+                <i class="bi bi-bar-chart-line"></i> Analytics
+            </button>
+            <button class="nav-item" onclick="window.location.href='payouts.html'">
+                <i class="bi bi-currency-dollar"></i> Payouts / Earnings
+            </button>
+            <button class="nav-item" onclick="window.location.href='account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="seller-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search listings, orders, or buyers...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <span class="notif-badge">3</span>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="seller-username">SneakerVault</div>
+                    <div class="user-verified">⭐ 4.8 &nbsp; Verified Seller</div>
+                </div>
+                <div class="user-avatar" id="seller-avatar">SV</div>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>Market Trends</h2>
+                <p>Track price movements and demand for popular sneakers</p>
+            </div>
+
+            <!-- Jordan 1 Retro High Chicago -->
+            <div class="trend-card">
+                <div class="trend-card-header">
+                    <div>
+                        <div class="trend-sneaker-name">Jordan 1 Retro High Chicago</div>
+                        <div class="trend-brand">Nike</div>
+                    </div>
+                    <div class="trend-badge up"><i class="bi bi-graph-up-arrow"></i> +12.5%</div>
+                </div>
+                <div class="trend-stats">
+                    <div>
+                        <div class="trend-stat-label">Current Price</div>
+                        <div class="trend-stat-value">£312</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Avg. Price</div>
+                        <div class="trend-stat-value">£298</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Highest Sale</div>
+                        <div class="trend-stat-value high">£340</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Lowest Sale</div>
+                        <div class="trend-stat-value low">£285</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Sales (30d)</div>
+                        <div class="trend-stat-value sales">847</div>
+                    </div>
+                </div>
+                <div class="trend-bars">
+                    <div class="trend-bar g1"></div><div class="trend-bar g2"></div><div class="trend-bar g3"></div>
+                    <div class="trend-bar g2"></div><div class="trend-bar g3"></div><div class="trend-bar g4"></div>
+                    <div class="trend-bar g3"></div><div class="trend-bar g4"></div><div class="trend-bar g4"></div>
+                    <div class="trend-bar g4"></div><div class="trend-bar g5"></div><div class="trend-bar g5"></div>
+                </div>
+            </div>
+
+            <!-- Yeezy Boost 350 V2 Onyx -->
+            <div class="trend-card">
+                <div class="trend-card-header">
+                    <div>
+                        <div class="trend-sneaker-name">Yeezy Boost 350 V2 Onyx</div>
+                        <div class="trend-brand">Adidas</div>
+                    </div>
+                    <div class="trend-badge down"><i class="bi bi-graph-down-arrow"></i> -5.2%</div>
+                </div>
+                <div class="trend-stats">
+                    <div>
+                        <div class="trend-stat-label">Current Price</div>
+                        <div class="trend-stat-value">£195</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Avg. Price</div>
+                        <div class="trend-stat-value">£205</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Highest Sale</div>
+                        <div class="trend-stat-value high">£225</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Lowest Sale</div>
+                        <div class="trend-stat-value low">£185</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Sales (30d)</div>
+                        <div class="trend-stat-value sales">623</div>
+                    </div>
+                </div>
+                <div class="trend-bars">
+                    <div class="trend-bar r5"></div><div class="trend-bar r4"></div><div class="trend-bar r5"></div>
+                    <div class="trend-bar r3"></div><div class="trend-bar r4"></div><div class="trend-bar r3"></div>
+                    <div class="trend-bar r2"></div><div class="trend-bar r3"></div><div class="trend-bar r2"></div>
+                    <div class="trend-bar r2"></div><div class="trend-bar r1"></div><div class="trend-bar r2"></div>
+                </div>
+            </div>
+
+            <!-- Dunk Low Panda -->
+            <div class="trend-card">
+                <div class="trend-card-header">
+                    <div>
+                        <div class="trend-sneaker-name">Dunk Low Panda</div>
+                        <div class="trend-brand">Nike</div>
+                    </div>
+                    <div class="trend-badge up"><i class="bi bi-graph-up-arrow"></i> +8.3%</div>
+                </div>
+                <div class="trend-stats">
+                    <div>
+                        <div class="trend-stat-label">Current Price</div>
+                        <div class="trend-stat-value">£145</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Avg. Price</div>
+                        <div class="trend-stat-value">£138</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Highest Sale</div>
+                        <div class="trend-stat-value high">£165</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Lowest Sale</div>
+                        <div class="trend-stat-value low">£130</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Sales (30d)</div>
+                        <div class="trend-stat-value sales">1204</div>
+                    </div>
+                </div>
+                <div class="trend-bars">
+                    <div class="trend-bar g2"></div><div class="trend-bar g3"></div><div class="trend-bar g2"></div>
+                    <div class="trend-bar g3"></div><div class="trend-bar g4"></div><div class="trend-bar g3"></div>
+                    <div class="trend-bar g4"></div><div class="trend-bar g4"></div><div class="trend-bar g5"></div>
+                    <div class="trend-bar g4"></div><div class="trend-bar g5"></div><div class="trend-bar g5"></div>
+                </div>
+            </div>
+
+            <!-- Travis Scott x Air Jordan 1 Low -->
+            <div class="trend-card">
+                <div class="trend-card-header">
+                    <div>
+                        <div class="trend-sneaker-name">Travis Scott x Air Jordan 1 Low</div>
+                        <div class="trend-brand">Nike</div>
+                    </div>
+                    <div class="trend-badge down"><i class="bi bi-graph-down-arrow"></i> -3.8%</div>
+                </div>
+                <div class="trend-stats">
+                    <div>
+                        <div class="trend-stat-label">Current Price</div>
+                        <div class="trend-stat-value">£825</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Avg. Price</div>
+                        <div class="trend-stat-value">£858</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Highest Sale</div>
+                        <div class="trend-stat-value high">£920</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Lowest Sale</div>
+                        <div class="trend-stat-value low">£780</div>
+                    </div>
+                    <div>
+                        <div class="trend-stat-label">Sales (30d)</div>
+                        <div class="trend-stat-value sales">156</div>
+                    </div>
+                </div>
+                <div class="trend-bars">
+                    <div class="trend-bar r4"></div><div class="trend-bar r5"></div><div class="trend-bar r4"></div>
+                    <div class="trend-bar r5"></div><div class="trend-bar r3"></div><div class="trend-bar r4"></div>
+                    <div class="trend-bar r3"></div><div class="trend-bar r2"></div><div class="trend-bar r3"></div>
+                    <div class="trend-bar r2"></div><div class="trend-bar r2"></div><div class="trend-bar r4"></div>
+                </div>
+            </div>
+
+            <!-- Insight Cards -->
+            <div class="insight-cards">
+                <div class="insight-card demand">
+                    <i class="bi bi-activity"></i>
+                    <h3>High Demand</h3>
+                    <p>Nike Dunk Low styles are seeing increased buyer interest this week</p>
+                </div>
+                <div class="insight-card price">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <h3>Price Increase</h3>
+                    <p>Jordan 1 Chicago variants up 12% - consider raising prices</p>
+                </div>
+                <div class="insight-card alert">
+                    <i class="bi bi-graph-down-arrow"></i>
+                    <h3>Market Alert</h3>
+                    <p>Yeezy prices declining - may want to sell sooner</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const role = localStorage.getItem('userRole');
+        if (role !== 'seller') window.location.href = 'login.html';
+
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('seller-username').textContent = storedName;
+            document.getElementById('seller-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('seller-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>
