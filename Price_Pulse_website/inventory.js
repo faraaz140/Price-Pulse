@@ -5,6 +5,186 @@ document.addEventListener('DOMContentLoaded', () => {
     const sellerName = (localStorage.getItem('userName') || 'SneakerVault').trim().toLowerCase();
     const storageKey = 'sellerInventoryData:' + sellerName;
 
+    // ── DB-backed listings index ─────────────────────────────────────────
+    // Inventory was originally a localStorage-only UI. We now also push
+    // every Increase Stock / Update Price into the listings table so
+    // the change shows up on the public detail page (e.g. the seller
+    // card's "X items in stock" line). The map is keyed by
+    // sneaker_name(lowercase) → { sizeMap: { size → listing }, all: [] }.
+    // For inventory rows the seller doesn't yet own a DB listing for, the
+    // catalog map gives us a sneaker_id so the action handlers can create
+    // one on the fly via POST /api/listings.
+    const dbListingsBySneaker = new Map();
+    const catalogBySneakerName = new Map();
+    const callerEmail = () => (localStorage.getItem('userEmail') || '').toLowerCase();
+
+    async function refreshDbListings() {
+        dbListingsBySneaker.clear();
+        const email = callerEmail();
+        if (!email) return;
+        try {
+            const resp = await fetch('/api/listings/mine', {
+                headers: { 'X-User-Email': email },
+                cache: 'no-store',
+            });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            for (const l of (data.listings || [])) {
+                const key = (l.sneaker_name || '').toLowerCase();
+                if (!dbListingsBySneaker.has(key)) {
+                    dbListingsBySneaker.set(key, { sizeMap: new Map(), all: [] });
+                }
+                const entry = dbListingsBySneaker.get(key);
+                entry.all.push(l);
+                entry.sizeMap.set(String(l.shoe_size), l);
+            }
+        } catch (_) { /* non-fatal — buttons fall back to localStorage-only */ }
+    }
+
+    async function refreshCatalog() {
+        catalogBySneakerName.clear();
+        try {
+            const resp = await fetch('/api/sneakers/all', { cache: 'no-store' });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            for (const group of (data.groups || [])) {
+                for (const item of (group.sneakers || [])) {
+                    catalogBySneakerName.set(
+                        String(item.sneaker_name || '').toLowerCase(),
+                        item,
+                    );
+                }
+            }
+        } catch (_) { /* non-fatal — auto-create needs this; will fail-soft */ }
+    }
+
+    function lookupCatalog(sneakerName) {
+        return catalogBySneakerName.get(String(sneakerName || '').toLowerCase()) || null;
+    }
+
+    function indexNewListing(listing) {
+        const key = (listing.sneaker_name || '').toLowerCase();
+        if (!dbListingsBySneaker.has(key)) {
+            dbListingsBySneaker.set(key, { sizeMap: new Map(), all: [] });
+        }
+        const entry = dbListingsBySneaker.get(key);
+        entry.all.push(listing);
+        entry.sizeMap.set(String(listing.shoe_size), listing);
+    }
+
+    async function createListing({ sneakerId, size, condition, price, quantity }) {
+        const form = new FormData();
+        form.append('sneaker_id',    String(sneakerId));
+        form.append('shoe_size',     String(size));
+        form.append('condition',     condition || 'New');
+        form.append('listing_price', String(price));
+        form.append('quantity',      String(quantity));
+        form.append('retail_price',  '0');
+        const resp = await fetch('/api/listings', {
+            method: 'POST',
+            headers: { 'X-User-Email': callerEmail() },
+            body: form,
+        });
+        if (!resp.ok) return null;
+        const created = await resp.json().catch(() => null);
+        if (!created?.ok || !created.listing_id) return null;
+        // Pull the full record back so the index has the same shape as
+        // /api/listings/mine.
+        try {
+            const r2 = await fetch(`/api/listings/${created.listing_id}`);
+            if (r2.ok) {
+                const j = await r2.json();
+                if (j.listing) {
+                    indexNewListing(j.listing);
+                    return j.listing;
+                }
+            }
+        } catch (_) { /* fall through */ }
+        return null;
+    }
+
+    function lookupDbListing(sneakerName, size) {
+        const entry = dbListingsBySneaker.get(String(sneakerName || '').toLowerCase());
+        if (!entry) return null;
+        if (size != null && entry.sizeMap.has(String(size))) {
+            return entry.sizeMap.get(String(size));
+        }
+        // Size mismatch — fall back to the seller's first listing for this
+        // sneaker so Update Price still has a row to push to.
+        return entry.all[0] || null;
+    }
+
+    async function putListing(listingId, body) {
+        const resp = await fetch(`/api/listings/${listingId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User-Email': callerEmail(),
+            },
+            body: JSON.stringify(body),
+        });
+        return resp;
+    }
+
+    async function pushQuantityForSneaker(sneakerName, size, newQty, fallbackPrice) {
+        const listing = lookupDbListing(sneakerName, size);
+        if (listing) {
+            const resp = await putListing(listing.listing_id, { quantity: newQty });
+            if (resp.status === 403) return { ok: false, reason: 'forbidden' };
+            if (!resp.ok) return { ok: false, reason: 'http-' + resp.status };
+            const data = await resp.json().catch(() => null);
+            if (data?.listing) listing.quantity = data.listing.quantity;
+            return { ok: true, created: false };
+        }
+        // No matching DB listing — auto-create one for this seller using
+        // the catalog's sneaker_id so the public detail page picks it up.
+        const catalogItem = lookupCatalog(sneakerName);
+        if (!catalogItem) return { ok: false, reason: 'no-catalog-entry' };
+        const created = await createListing({
+            sneakerId: catalogItem.sneaker_id,
+            size,
+            condition: 'New',
+            price: fallbackPrice > 0 ? fallbackPrice : 1,
+            quantity: newQty,
+        });
+        if (!created) return { ok: false, reason: 'create-failed' };
+        return { ok: true, created: true };
+    }
+
+    async function pushPriceForSneaker(sneakerName, newPrice, fallbackSize, fallbackQty) {
+        const entry = dbListingsBySneaker.get(String(sneakerName || '').toLowerCase());
+        if (entry && entry.all.length) {
+            // Update every listing the seller has for this sneaker — keeps
+            // the price consistent across sizes the way the inventory row
+            // implies.
+            let okCount = 0;
+            for (const l of entry.all) {
+                const resp = await putListing(l.listing_id, { listing_price: newPrice });
+                if (resp.ok) {
+                    okCount += 1;
+                    const data = await resp.json().catch(() => null);
+                    if (data?.listing) l.listing_price = data.listing.listing_price;
+                } else if (resp.status === 403) {
+                    return { ok: false, reason: 'forbidden' };
+                }
+            }
+            return { ok: okCount > 0, count: okCount, created: false };
+        }
+        // No DB listing — create one at the new price using the inventory
+        // row's selected size / current local stock as a starting point.
+        const catalogItem = lookupCatalog(sneakerName);
+        if (!catalogItem) return { ok: false, reason: 'no-catalog-entry' };
+        const created = await createListing({
+            sneakerId: catalogItem.sneaker_id,
+            size: fallbackSize,
+            condition: 'New',
+            price: newPrice,
+            quantity: fallbackQty != null ? fallbackQty : 1,
+        });
+        if (!created) return { ok: false, reason: 'create-failed' };
+        return { ok: true, created: true };
+    }
+
     function getRows() {
         return Array.from(tableBody.querySelectorAll('tr'));
     }
@@ -108,6 +288,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const defaultStock = parseStock(row.children[2]?.textContent);
             return {
                 id: rowIdFromDom(row),
+                // Canonical sneaker_name as it appears in listings.sneaker_name —
+                // used to look up the matching DB row when the seller hits
+                // Increase Stock or Update Price.
+                sneakerName: row.querySelector('.inv-name')?.textContent.trim() || '',
                 selectedSize: defaultSize,
                 sizeStock: buildDefaultSizeStock(defaultSize, defaultStock),
                 status: statusText,
@@ -308,11 +492,75 @@ document.addEventListener('DOMContentLoaded', () => {
 
         getRows().forEach(row => {
             const rowId = rowIdFromDom(row);
-            const increaseButton = row.querySelectorAll('.inv-btn')[0];
-            const updatePriceButton = row.querySelectorAll('.inv-btn')[1];
+            const buttons = row.querySelectorAll('.inv-btn');
+            const increaseButton = buttons[0];
+            const updatePriceButton = buttons[1];
+
+            // Inject a "Decrease Stock" button next to the existing two so
+            // the seller can subtract from a size without editing the row
+            // by hand. Only added once even if attachActions runs again.
+            const actionsCell = row.querySelector('.inv-actions');
+            let decreaseButton = row.querySelector('.inv-btn[data-action="decrease"]');
+            if (actionsCell && !decreaseButton) {
+                decreaseButton = document.createElement('button');
+                decreaseButton.className = 'inv-btn';
+                decreaseButton.dataset.action = 'decrease';
+                decreaseButton.textContent = 'Decrease Stock';
+                actionsCell.insertBefore(decreaseButton, updatePriceButton || null);
+            }
+
+            if (decreaseButton) {
+                decreaseButton.addEventListener('click', async () => {
+                    const item = itemMap.get(rowId);
+                    if (!item) return;
+
+                    const size = getSelectedSizeFromRow(row);
+                    item.selectedSize = size;
+                    const currentStock = Math.max(0, item.sizeStock[size] || 0);
+                    if (currentStock <= 0) {
+                        alert('There is no stock to decrease for size ' + size + '.');
+                        return;
+                    }
+
+                    const amountInput = prompt(
+                        'How many units do you want to remove from size ' + size + '? (max ' + currentStock + ')',
+                        '1',
+                    );
+                    if (amountInput === null) return;
+                    const amount = Number.parseInt(amountInput.trim(), 10);
+                    if (!Number.isFinite(amount) || amount <= 0) {
+                        alert('Please enter a valid whole number greater than 0.');
+                        return;
+                    }
+                    const removed = Math.min(amount, currentStock);
+                    const newStock = currentStock - removed;
+                    item.sizeStock[size] = newStock;
+
+                    saveInventory(items);
+                    render(items);
+
+                    // Push the lowered quantity to the matching DB listing —
+                    // the public detail page's "X items in stock" line will
+                    // tick down accordingly. If the seller doesn't yet own
+                    // a DB row for this (sneaker, size), there's nothing to
+                    // sync, which is the right behavior for "decrease".
+                    const sneakerName = item.sneakerName || item.id;
+                    const listing = lookupDbListing(sneakerName, size);
+                    if (!listing) return;
+                    const resp = await putListing(listing.listing_id, { quantity: newStock });
+                    if (resp.status === 403) {
+                        alert("You don't own this listing — DB not updated.");
+                        return;
+                    }
+                    if (resp.ok) {
+                        const data = await resp.json().catch(() => null);
+                        if (data?.listing) listing.quantity = data.listing.quantity;
+                    }
+                });
+            }
 
             if (increaseButton) {
-                increaseButton.addEventListener('click', () => {
+                increaseButton.addEventListener('click', async () => {
                     const item = itemMap.get(rowId);
                     if (!item) return;
 
@@ -328,7 +576,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const size = getSelectedSizeFromRow(row);
                     item.selectedSize = size;
                     const currentStock = Math.max(0, item.sizeStock[size] || 0);
-                    item.sizeStock[size] = currentStock + amount;
+                    const newStock = currentStock + amount;
+                    item.sizeStock[size] = newStock;
 
                     if (sizeStockTotal(item) > 0 && (item.status === 'paused' || item.status === 'sold')) {
                         item.status = 'active';
@@ -336,11 +585,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     saveInventory(items);
                     render(items);
+
+                    // Push the new quantity to the matching DB listing so
+                    // the public detail page reflects it. If the seller
+                    // doesn't yet own a DB row for this (sneaker, size),
+                    // create one on the fly using the row's current price.
+                    const sneakerName = item.sneakerName || item.id;
+                    const result = await pushQuantityForSneaker(sneakerName, size, newStock, item.price);
+                    if (!result.ok) {
+                        if (result.reason === 'no-catalog-entry') {
+                            alert("This sneaker isn't in the catalog, so a DB listing couldn't be created.");
+                        } else if (result.reason === 'forbidden') {
+                            alert("You don't own a listing for this sneaker — DB not updated.");
+                        } else if (result.reason === 'create-failed') {
+                            alert("Couldn't create a DB listing for this sneaker.");
+                        }
+                    }
                 });
             }
 
             if (updatePriceButton) {
-                updatePriceButton.addEventListener('click', () => {
+                updatePriceButton.addEventListener('click', async () => {
                     const item = itemMap.get(rowId);
                     if (!item) return;
 
@@ -357,6 +622,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     saveInventory(items);
                     render(items);
+
+                    const sneakerName = item.sneakerName || item.id;
+                    const fallbackSize = item.selectedSize || getSelectedSizeFromRow(row);
+                    const fallbackQty = sizeStockTotal(item) > 0 ? sizeStockTotal(item) : 1;
+                    const result = await pushPriceForSneaker(sneakerName, item.price, fallbackSize, fallbackQty);
+                    if (!result.ok) {
+                        if (result.reason === 'no-catalog-entry') {
+                            alert("This sneaker isn't in the catalog, so a DB listing couldn't be created.");
+                        } else if (result.reason === 'forbidden') {
+                            alert("You don't own a listing for this sneaker — DB not updated.");
+                        } else if (result.reason === 'create-failed') {
+                            alert("Couldn't create a DB listing for this sneaker.");
+                        }
+                    }
                 });
             }
         });
@@ -369,4 +648,10 @@ document.addEventListener('DOMContentLoaded', () => {
     saveInventory(inventoryItems);
     attachActions(inventoryItems);
     render(inventoryItems);
+
+    // Kick off the DB listings index + catalog lookup in the background
+    // so the action buttons have a hot lookup table by the time the
+    // seller clicks anything. Failure is non-fatal — buttons fall back
+    // to local-only.
+    Promise.all([refreshDbListings(), refreshCatalog()]);
 });

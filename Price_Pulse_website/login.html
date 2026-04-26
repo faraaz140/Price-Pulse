@@ -52,7 +52,7 @@
                         <input type="checkbox">
                         <span>Remember me</span>
                     </label>
-                    <a href="#" class="login-link">Forgot password?</a>
+                    <a href="#" class="login-link" id="forgot-password-link">Forgot password?</a>
                 </div>
 
                 <button type="submit" class="primary-login-btn">Sign In</button>
@@ -85,6 +85,31 @@
         <button type="button" class="admin-access-link">Admin Access</button>
     </main>
 
+    <!-- Password reset modal -->
+    <div class="reset-overlay" id="reset-overlay" hidden>
+        <div class="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+            <div class="reset-modal-header">
+                <h3 id="reset-title">Reset Password</h3>
+                <button type="button" class="reset-close" id="reset-close" aria-label="Close">&times;</button>
+            </div>
+            <p class="reset-copy">Enter the email tied to your account and a new password. The change takes effect immediately.</p>
+            <form class="reset-form" id="reset-form">
+                <label class="login-label" for="reset-email">Email</label>
+                <input id="reset-email" class="login-input" type="email" placeholder="your.email@example.com" autocomplete="email" required>
+
+                <label class="login-label" for="reset-new-password">New Password</label>
+                <input id="reset-new-password" class="login-input" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
+
+                <label class="login-label" for="reset-confirm-password">Confirm New Password</label>
+                <input id="reset-confirm-password" class="login-input" type="password" placeholder="Repeat new password" minlength="8" autocomplete="new-password" required>
+
+                <p class="reset-feedback" id="reset-feedback" role="status" aria-live="polite"></p>
+
+                <button type="submit" class="primary-login-btn">Update Password</button>
+            </form>
+        </div>
+    </div>
+
     <script>
         // Quick setup: grab the elements we are going to update on this page
         const roleTabs = document.querySelectorAll('.role-tab');
@@ -107,22 +132,120 @@
             });
         });
 
-        // On submit: store role in localStorage then redirect accordingly
-        loginForm.addEventListener('submit', e => {
+        // On submit: verify credentials against the Users table in db.db
+        // via the Flask /login endpoint. The redirect target is driven by
+        // the user's stored `type`, not the Buyer/Seller tab — the tab is
+        // only a visual hint, the DB is the source of truth.
+        loginForm.addEventListener('submit', async e => {
             e.preventDefault();
-            const activeTab = document.querySelector('.role-tab.is-active');
-            const role = activeTab ? activeTab.dataset.role.toLowerCase() : 'buyer';
-            localStorage.setItem('userRole', role);
-            if (role === 'seller') {
-                window.location.href = 'seller-dashboard.html';
-            } else {
-                window.location.href = 'index.html';
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.ok) {
+                    alert(result.error || 'Login failed. Please try again.');
+                    return;
+                }
+
+                localStorage.setItem('userRole', result.type);
+                localStorage.setItem('userEmail', result.email);
+                localStorage.setItem('userFirstName', result.first_name);
+                window.location.href = result.type === 'seller'
+                    ? 'seller-dashboard.html'
+                    : 'index.html';
+            } catch (err) {
+                alert('Could not reach the server. Make sure the Price Pulse API is running.');
+            } finally {
+                submitBtn.disabled = false;
             }
         });
 
         // Separate route for admin users
         document.querySelector('.admin-access-link').addEventListener('click', () => {
             window.location.href = 'admin-login.html';
+        });
+
+        // ── Password reset modal ──
+        const resetOverlay = document.getElementById('reset-overlay');
+        const resetForm = document.getElementById('reset-form');
+        const resetFeedback = document.getElementById('reset-feedback');
+
+        const openReset = () => {
+            resetFeedback.textContent = '';
+            resetFeedback.className = 'reset-feedback';
+            resetForm.reset();
+            // Pre-fill the email if the login form already has one typed.
+            const typedEmail = document.getElementById('login-email').value.trim();
+            if (typedEmail) document.getElementById('reset-email').value = typedEmail;
+            resetOverlay.hidden = false;
+            document.getElementById('reset-email').focus();
+        };
+        const closeReset = () => { resetOverlay.hidden = true; };
+
+        document.getElementById('forgot-password-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            openReset();
+        });
+        document.getElementById('reset-close').addEventListener('click', closeReset);
+        resetOverlay.addEventListener('click', (e) => {
+            if (e.target === resetOverlay) closeReset();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !resetOverlay.hidden) closeReset();
+        });
+
+        resetForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reset-email').value.trim();
+            const newPw = document.getElementById('reset-new-password').value;
+            const confirm = document.getElementById('reset-confirm-password').value;
+            const submitBtn = resetForm.querySelector('button[type="submit"]');
+
+            if (newPw !== confirm) {
+                resetFeedback.textContent = 'Passwords do not match.';
+                resetFeedback.className = 'reset-feedback is-error';
+                return;
+            }
+            if (newPw.length < 8) {
+                resetFeedback.textContent = 'Password must be at least 8 characters.';
+                resetFeedback.className = 'reset-feedback is-error';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            resetFeedback.textContent = 'Updating…';
+            resetFeedback.className = 'reset-feedback';
+            try {
+                const response = await fetch('http://127.0.0.1:5000/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, new_password: newPw }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.ok) {
+                    resetFeedback.textContent = result.error || 'Could not reset password. Please try again.';
+                    resetFeedback.className = 'reset-feedback is-error';
+                    return;
+                }
+                resetFeedback.textContent = 'Password updated. You can sign in with your new password now.';
+                resetFeedback.className = 'reset-feedback is-success';
+                document.getElementById('login-email').value = email;
+                setTimeout(closeReset, 1800);
+            } catch (err) {
+                resetFeedback.textContent = 'Could not reach the server. Make sure the Price Pulse API is running.';
+                resetFeedback.className = 'reset-feedback is-error';
+            } finally {
+                submitBtn.disabled = false;
+            }
         });
     </script>
 </body>

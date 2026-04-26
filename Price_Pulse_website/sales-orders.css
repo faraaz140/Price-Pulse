@@ -42,7 +42,7 @@
 .so-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.82rem;
+    font-size: 0.95rem;
 }
 
 .so-table thead tr {
@@ -50,20 +50,20 @@
 }
 
 .so-table th {
-    padding: 12px 16px;
+    padding: 16px 18px;
     text-align: left;
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #8891aa;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #c4c9d8;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     white-space: nowrap;
 }
 
 .so-table td {
-    padding: 14px 16px;
+    padding: 22px 18px;
     border-bottom: 1px solid #1a1e2a;
-    color: #e4e6ee;
+    color: #fff;
     vertical-align: middle;
     white-space: nowrap;
 }
@@ -71,30 +71,31 @@
 .so-table tbody tr:last-child td { border-bottom: none; }
 .so-table tbody tr:hover td { background: #161a24; }
 
-.order-id   { font-size: 0.76rem; color: #8891aa; }
-.buyer-name { color: #c4c9d8; }
-.sale-price { font-weight: 700; color: #fff; }
-.date-cell  { font-size: 0.78rem; color: #8891aa; }
+.order-id   { font-size: 0.92rem; color: #c4c9d8; }
+.buyer-name { font-size: 1rem; color: #fff; }
+.sale-price { font-size: 1.05rem; font-weight: 700; color: #fff; }
+.date-cell  { font-size: 0.95rem; color: #c4c9d8; }
 
 /* ── SNEAKER CELL ── */
 .sneaker-cell {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 18px;
 }
 
 .sneaker-thumb {
-    width: 40px;
-    height: 40px;
+    width: 72px;
+    height: 72px;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 12px;
     background: #1a1e2a;
     flex-shrink: 0;
 }
 
 .sneaker-name {
-    font-weight: 600;
-    color: #e4e6ee;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #fff;
 }
 
 /* ── SHIPPING BADGES ── */

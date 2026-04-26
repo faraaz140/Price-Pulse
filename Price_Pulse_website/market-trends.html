@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="seller-dashboard.css">
     <link rel="stylesheet" href="market-trends.css">
     <script src="seller-messages.js" defer></script>
+    <script src="market-trends.js?v=20260418-2" defer></script>
 </head>
 <body>
 
@@ -92,6 +93,13 @@
                 <h2>Market Trends</h2>
                 <p>Track price movements and demand for popular sneakers</p>
             </div>
+
+            <div id="trend-cards-container">
+                <div class="trend-loading">Loading live market trends…</div>
+            </div>
+
+            <!-- Fallback static cards, hidden once live data renders -->
+            <div id="trend-cards-fallback" style="display:none">
 
             <!-- Jordan 1 Retro High Chicago -->
             <div class="trend-card">
@@ -249,8 +257,10 @@
                 </div>
             </div>
 
+            </div> <!-- /#trend-cards-fallback -->
+
             <!-- Insight Cards -->
-            <div class="insight-cards">
+            <div class="insight-cards" id="insight-cards">
                 <div class="insight-card demand">
                     <i class="bi bi-activity"></i>
                     <h3>High Demand</h3>

@@ -35,13 +35,13 @@
 .an-metric-icon.orange { background: rgba(251,146,60,0.15);  color: #fb923c; }
 
 .an-change {
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 0.92rem;
+    font-weight: 700;
     color: #22c55e;
 }
 
-.an-metric-value { font-size: 1.6rem; font-weight: 700; color: #fff; line-height: 1; }
-.an-metric-label { font-size: 0.75rem; color: #8891aa; margin-top: 4px; }
+.an-metric-value { font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1; }
+.an-metric-label { font-size: 1rem; font-weight: 600; color: #fff; margin-top: 8px; }
 
 /* ── CHART CARD ── */
 .an-chart-card {
@@ -58,8 +58,8 @@
     margin-bottom: 16px;
 }
 
-.an-chart-header h3 { font-size: 1rem; font-weight: 600; color: #fff; }
-.an-chart-header p  { font-size: 0.78rem; color: #8891aa; margin-top: 3px; }
+.an-chart-header h3 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+.an-chart-header p  { font-size: 0.98rem; color: #fff; margin-top: 6px; }
 
 .an-chart-wrap { height: 200px; }
 
@@ -71,7 +71,7 @@
     padding: 20px 24px;
 }
 
-.profit-card h3 { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 10px; }
+.profit-card h3 { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 14px; }
 
 .profit-row {
     display: flex;
@@ -97,9 +97,9 @@
     flex-shrink: 0;
 }
 
-.profit-name { font-weight: 600; color: #e4e6ee; font-size: 0.88rem; }
-.profit-sub  { font-size: 0.75rem; color: #8891aa; }
+.profit-name { font-weight: 700; color: #fff; font-size: 1.05rem; }
+.profit-sub  { font-size: 0.92rem; color: #fff; margin-top: 3px; }
 
 .profit-right { margin-left: auto; text-align: right; }
-.profit-amount { font-weight: 700; color: #fff; font-size: 0.9rem; }
-.profit-views  { font-size: 0.74rem; color: #8891aa; }
+.profit-amount { font-weight: 700; color: #fff; font-size: 1.1rem; }
+.profit-views  { font-size: 0.92rem; color: #fff; margin-top: 3px; }

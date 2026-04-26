@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – My Orders</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="my-listings.css">
+    <style>
+        /* Page-local tweaks — the listings table look-and-feel already
+           matches the dashboard palette, so we reuse my-listings.css and
+           only add bits specific to the buyer orders grid. */
+        .bo-empty {
+            padding: 40px 24px; text-align: center; color: #94a3b8;
+            background: #14181f; border: 1px solid #232833; border-radius: 14px;
+        }
+        .bo-empty a { color: #ef4444; text-decoration: none; }
+        .bo-empty a:hover { text-decoration: underline; }
+        .bo-stat-strips {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 14px; margin-bottom: 20px;
+        }
+        .bo-stat {
+            background: #14181f; border: 1px solid #232833;
+            border-radius: 12px; padding: 18px 20px;
+        }
+        .bo-stat .bo-num { font-size: 26px; font-weight: 600; color: #f3f4f6; }
+        .bo-stat .bo-label { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
+        .status-badge.processing { background: rgba(56,189,248,.15); color: #38bdf8; }
+        .status-badge.shipped    { background: rgba(34,197,94,.15); color: #4ade80; }
+        .status-badge.delivered  { background: rgba(148,163,184,.18); color: #cbd5e1; }
+        .status-badge.cancelled  { background: rgba(239,68,68,.15); color: #f87171; }
+    </style>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-brand" title="Back to Browse Sneakers">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Buyer Dashboard</p>
+        </a>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='buyer-market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-bag-check"></i> My Orders
+            </button>
+            <button class="nav-item" onclick="window.location.href='buyer-account-settings.html'">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="buyer-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" id="bo-search" placeholder="Search by product, seller, or order id...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="buyer-username">SneakerBuyer</div>
+                    <div class="user-verified">⭐ Member</div>
+                </div>
+                <div class="user-avatar" id="buyer-avatar">SB</div>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>My Orders</h2>
+                <p>Every purchase you've placed with Price Pulse</p>
+            </div>
+
+            <div class="bo-stat-strips">
+                <div class="bo-stat">
+                    <div class="bo-num" id="bo-stat-total">0</div>
+                    <div class="bo-label">Total Orders</div>
+                </div>
+                <div class="bo-stat">
+                    <div class="bo-num" id="bo-stat-spent">£0</div>
+                    <div class="bo-label">Total Spent</div>
+                </div>
+                <div class="bo-stat">
+                    <div class="bo-num" id="bo-stat-processing">0</div>
+                    <div class="bo-label">Processing</div>
+                </div>
+            </div>
+
+            <div class="listings-table-wrap" id="bo-table-wrap">
+                <table class="listings-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Sneaker</th>
+                            <th>Seller</th>
+                            <th>Size</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bo-tbody"><!-- rows injected by JS --></tbody>
+                </table>
+                <div class="bo-empty" id="bo-empty" style="display:none;">
+                    <p style="margin:0 0 10px; font-size:15px;">No orders yet.</p>
+                    <p style="margin:0; font-size:13px;">Head to <a href="index.html">Browse Sneakers</a> and place your first order — it'll appear here.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Guard: buyer only
+        if (localStorage.getItem('userRole') !== 'buyer') {
+            window.location.href = 'login.html';
+        }
+
+        // Populate user info in the top bar.
+        const storedName = localStorage.getItem('userFirstName') || localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('buyer-username').textContent = storedName;
+            document.getElementById('buyer-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+        }
+
+        document.getElementById('buyer-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userFirstName');
+            window.location.href = 'login.html';
+        });
+
+        // ── Orders data ──
+        // checkout.js saves every completed order under localStorage.buyerOrders
+        // as an array of { id, productName, colorway, sellerName, size,
+        // quantity, subtotal, shipping, total, status, createdAt,
+        // shippingAddress, ... }. We render those directly.
+        function readOrders() {
+            try {
+                const raw = localStorage.getItem('buyerOrders');
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) { return []; }
+        }
+
+        function formatGBP(v) {
+            const n = Number(v || 0);
+            return '£' + n.toLocaleString('en-GB', { maximumFractionDigits: 2 });
+        }
+
+        function formatDate(iso) {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return '—';
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        }
+
+        function statusClass(status) {
+            const s = String(status || 'Processing').toLowerCase();
+            if (s === 'shipped')   return 'shipped';
+            if (s === 'delivered') return 'delivered';
+            if (s === 'cancelled') return 'cancelled';
+            return 'processing';
+        }
+
+        function escapeHtml(v) {
+            return String(v || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let allOrders = readOrders();
+
+        function render(filterText) {
+            const needle = (filterText || '').trim().toLowerCase();
+            const tbody = document.getElementById('bo-tbody');
+            const emptyEl = document.getElementById('bo-empty');
+            tbody.innerHTML = '';
+
+            const filtered = allOrders.filter(o => {
+                if (!needle) return true;
+                const hay = [o.productName, o.colorway, o.sellerName, String(o.id)]
+                    .join(' ').toLowerCase();
+                return hay.includes(needle);
+            });
+
+            if (!filtered.length) {
+                emptyEl.style.display = 'block';
+            } else {
+                emptyEl.style.display = 'none';
+                filtered.forEach(o => {
+                    const status = o.status || 'Processing';
+                    const subtitle = [o.colorway, o.condition].filter(Boolean).join(' · ');
+                    tbody.insertAdjacentHTML('beforeend', `
+                        <tr data-order-id="${o.id}">
+                            <td class="date-cell">#${escapeHtml(o.id)}</td>
+                            <td>
+                                <div class="sneaker-cell">
+                                    <img class="sneaker-thumb" src="${escapeHtml(o.image || 'logo.png')}" alt="${escapeHtml(o.productName || '')}" onerror="this.src='logo.png'">
+                                    <div>
+                                        <div class="sneaker-name">${escapeHtml(o.productName || 'Listing')}</div>
+                                        <div class="sneaker-sub">${escapeHtml(subtitle)}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${escapeHtml(o.sellerName || '—')}</td>
+                            <td>${escapeHtml(o.size || '—')}</td>
+                            <td>${Number(o.quantity || 1)}</td>
+                            <td class="price-cell">${formatGBP(o.total || 0)}</td>
+                            <td><span class="status-badge ${statusClass(status)}">${escapeHtml(status)}</span></td>
+                            <td class="date-cell">${formatDate(o.createdAt)}</td>
+                            <td>
+                                <div class="actions-cell">
+                                    <button class="action-icon" data-action="view" title="View details"><i class="bi bi-eye"></i></button>
+                                    <button class="action-icon" data-action="review" title="Leave a review"><i class="bi bi-star"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `);
+                });
+            }
+
+            // Stats
+            document.getElementById('bo-stat-total').textContent = String(allOrders.length);
+            const spent = allOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+            document.getElementById('bo-stat-spent').textContent = formatGBP(spent);
+            const processing = allOrders.filter(o => (o.status || 'Processing') === 'Processing').length;
+            document.getElementById('bo-stat-processing').textContent = String(processing);
+        }
+
+        // Search bar filters in-memory only; doesn't touch the saved orders.
+        document.getElementById('bo-search').addEventListener('input', (e) => {
+            render(e.target.value);
+        });
+
+        // Row action buttons.
+        document.getElementById('bo-tbody').addEventListener('click', (e) => {
+            const btn = e.target.closest('.action-icon');
+            if (!btn) return;
+            const row = btn.closest('tr');
+            const orderId = row?.dataset?.orderId;
+            if (!orderId) return;
+            const order = allOrders.find(o => String(o.id) === String(orderId));
+            if (!order) return;
+            const action = btn.dataset.action;
+            if (action === 'view') {
+                // Stash the order as the "last confirmation" and open the
+                // existing order-confirmation.html to show all details.
+                localStorage.setItem('lastOrderConfirmation', JSON.stringify({
+                    orderId: order.id,
+                    productName: order.productName,
+                    colorway: order.colorway,
+                    sellerName: order.sellerName,
+                    size: order.size,
+                    total: order.total,
+                    createdAt: order.createdAt,
+                    shippingAddress: order.shippingAddress || {},
+                }));
+                window.location.href = 'order-confirmation.html';
+            } else if (action === 'review') {
+                // Same as above but scrolls the user to the Leave a review
+                // block automatically.
+                localStorage.setItem('lastOrderConfirmation', JSON.stringify({
+                    orderId: order.id,
+                    productName: order.productName,
+                    colorway: order.colorway,
+                    sellerName: order.sellerName,
+                    size: order.size,
+                    total: order.total,
+                    createdAt: order.createdAt,
+                    shippingAddress: order.shippingAddress || {},
+                }));
+                window.location.href = 'order-confirmation.html#review-block';
+            }
+        });
+
+        // Re-render if another tab updates buyerOrders (checkout completes).
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'buyerOrders') {
+                allOrders = readOrders();
+                render(document.getElementById('bo-search').value);
+            }
+        });
+
+        render('');
+    </script>
+</body>
+</html>

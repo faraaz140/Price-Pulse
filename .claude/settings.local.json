@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import sklearn, pandas, numpy, joblib; print\\('ok', sklearn.__version__\\)\")",
+      "Bash(ls .venv/Scripts/python.exe)",
+      "Bash(.venv/Scripts/python.exe -c \"import sklearn, pandas, numpy, joblib; print\\('ok', sklearn.__version__\\)\")",
+      "Bash(.venv/Scripts/python.exe train_stockx_price_predictor.py)",
+      "Bash(.venv/Scripts/python.exe predict_price.py \"Adidas-Yeezy-Boost-350-V2-Core-Black-Copper\" \"Yeezy\" 220 11 2024-06-01 California)"
+    ]
+  }
+}

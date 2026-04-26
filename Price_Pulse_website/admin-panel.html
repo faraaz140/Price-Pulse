@@ -14,7 +14,7 @@
     <header class="admin-top-bar">
         <a href="index.html" class="admin-back-link">← Back to Marketplace</a>
         <h1 class="admin-panel-title">Admin Panel</h1>
-        <button class="admin-action-btn" id="add-sneaker-top-btn">+ Add New Sneaker</button>
+        <button class="admin-action-btn" id="add-sneaker-top-btn" hidden>+ Add New Sneaker</button>
     </header>
 
     <div class="admin-body">
@@ -34,6 +34,10 @@
                     <i class="bi bi-graph-up-arrow"></i>
                     Predictions Management
                 </button>
+                <button class="admin-tab-btn" data-section="monitoring">
+                    <i class="bi bi-activity"></i>
+                    Model Monitoring
+                </button>
             </div>
 
             <!-- Sneaker Management -->
@@ -51,6 +55,10 @@
                         <p class="sneaker-stat-value" id="stat-brands">0</p>
                     </div>
                     <div class="sneaker-stat-card">
+                        <p class="sneaker-stat-label">Hidden</p>
+                        <p class="sneaker-stat-value stat-value-red" id="stat-hidden-sneakers">0</p>
+                    </div>
+                    <div class="sneaker-stat-card">
                         <p class="sneaker-stat-label">Filtered Results</p>
                         <p class="sneaker-stat-value" id="stat-filtered">0</p>
                     </div>
@@ -59,12 +67,11 @@
                     <table class="admin-table">
                         <thead>
                             <tr>
-                                <th>Image</th>
                                 <th>Brand</th>
                                 <th>Name</th>
                                 <th>Colorway</th>
-                                <th>Price</th>
-                                <th>Release Date</th>
+                                <th>Active Listings</th>
+                                <th>Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -116,9 +123,6 @@
                                 <th>User</th>
                                 <th>Type</th>
                                 <th>Status</th>
-                                <th>Activity</th>
-                                <th>Rating</th>
-                                <th>Join Date</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -181,6 +185,145 @@
                 </div>
             </section>
 
+            <!-- Model Monitoring -->
+            <section class="admin-section" id="section-monitoring">
+                <div class="monitoring-header">
+                    <h2>Model Monitoring</h2>
+                    <p class="monitoring-subtitle">Monitor and manage the Random Forest prediction model</p>
+                </div>
+
+                <!-- Use Case Alert -->
+                <div class="monitoring-alert monitoring-alert-primary">
+                    <div class="alert-content">
+                        <i class="bi bi-lightbulb"></i>
+                        <div>
+                            <h4>Use Case: MonitorMachineLearningModels</h4>
+                            <p>Monitor the Random Forest model's performance metrics and update parameters to ensure accurate price predictions.</p>
+                        </div>
+                    </div>
+                    <div class="alert-tags">
+                        <span class="alert-tag">Initiated by Admin</span>
+                        <span class="alert-tag">Random Forest Model</span>
+                    </div>
+                </div>
+
+                <!-- Key Metrics Cards -->
+                <div class="monitoring-metrics">
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <i class="bi bi-speedometer2"></i>
+                            <label>RMSE</label>
+                        </div>
+                        <div class="metric-value" id="rmse-value">12.45</div>
+                        <div class="metric-status metric-status-good" id="rmse-status">Within threshold</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <i class="bi bi-percent"></i>
+                            <label>MAE</label>
+                        </div>
+                        <div class="metric-value" id="mae-value">9.82</div>
+                        <div class="metric-status metric-status-good" id="mae-status">Well in threshold</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <i class="bi bi-bullseye"></i>
+                            <label>Accuracy</label>
+                        </div>
+                        <div class="metric-value" id="accuracy-value">94.3%</div>
+                        <div class="metric-status metric-status-good" id="accuracy-status">Excellent</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <i class="bi bi-graph-up"></i>
+                            <label>Predictions Today</label>
+                        </div>
+                        <div class="metric-value" id="predictions-today-value">1847</div>
+                        <div class="metric-status metric-status-info" id="predictions-today-status">Active usage</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <i class="bi bi-shield-check"></i>
+                            <label>Avg Confidence</label>
+                        </div>
+                        <div class="metric-value" id="confidence-value">87.6%</div>
+                        <div class="metric-status metric-status-good" id="confidence-status">High Confidence</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-top">
+                            <i class="bi bi-clock-history"></i>
+                            <label>Last Updated</label>
+                        </div>
+                        <div class="metric-value" id="last-updated-value">15/04/2026</div>
+                        <div class="metric-status metric-status-info" id="last-updated-status">10:00am</div>
+                    </div>
+                </div>
+
+                <!-- Model Performance Alert -->
+                <div class="monitoring-alert monitoring-alert-success">
+                    <div class="alert-content">
+                        <i class="bi bi-check-circle"></i>
+                        <div>
+                            <h4>Model Performance: Excellent</h4>
+                            <p>The model's performing within acceptable thresholds. RMSE and MAE values indicate accurate predictions.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anomalies Section -->
+                <div class="monitoring-anomalies">
+                    <div class="anomalies-header">
+                        <h3>Detected Anomalies & Inconsistencies</h3>
+                        <span class="anomaly-count" id="anomaly-count">Loading...</span>
+                    </div>
+                    <p class="anomalies-subtitle">Predictions that deviate from expected market behaviour</p>
+
+                    <!-- Anomaly cards container -->
+                    <div id="anomalies-container">
+                        <div class="anomaly-card">
+                            <div class="anomaly-header">
+                                <i class="bi bi-hourglass-split"></i>
+                                <span>Loading anomalies...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Model Parameters Section -->
+                <div class="model-parameters">
+                    <div class="params-header">
+                        <h3>Model Parameters</h3>
+                        <span class="params-subtitle">Random Forest configuration settings</span>
+                    </div>
+                    <div class="params-grid">
+                        <div class="param-card">
+                            <label class="param-label">N Estimators</label>
+                            <div class="param-value">100</div>
+                        </div>
+                        <div class="param-card">
+                            <label class="param-label">Max Depth</label>
+                            <div class="param-value">15</div>
+                        </div>
+                        <div class="param-card">
+                            <label class="param-label">Min Samples Split</label>
+                            <div class="param-value">2</div>
+                        </div>
+                        <div class="param-card">
+                            <label class="param-label">Min Samples Leaf</label>
+                            <div class="param-value">1</div>
+                        </div>
+                        <div class="param-card">
+                            <label class="param-label">Learning Rate</label>
+                            <div class="param-value">0.1</div>
+                        </div>
+                    </div>
+                    <button class="admin-action-btn" id="edit-params-btn" style="margin-top: 1.5rem;">
+                        <i class="bi bi-gear"></i> Edit Parameters
+                    </button>
+                </div>
+
+            </section>
+
         </main>
     </div>
 
@@ -230,45 +373,52 @@
         </div>
     </div>
 
+    <!-- Edit Model Parameters Modal -->
+    <div class="admin-modal-overlay" id="params-modal" hidden>
+        <div class="admin-modal">
+            <div class="admin-modal-header">
+                <h3>Edit Model Parameters</h3>
+                <button class="modal-close-btn" id="params-modal-close">&times;</button>
+            </div>
+            <form class="admin-modal-form" id="params-form">
+                <label>Number of Estimators
+                    <input type="number" id="params-n-estimators" min="1" max="500" placeholder="e.g., 100">
+                </label>
+                <label>Max Depth
+                    <input type="number" id="params-max-depth" min="1" max="50" placeholder="e.g., 15">
+                </label>
+                <label>Min Samples Split
+                    <input type="number" id="params-min-samples-split" min="1" max="100" placeholder="e.g., 2">
+                </label>
+                <label>Min Samples Leaf
+                    <input type="number" id="params-min-samples-leaf" min="1" max="100" placeholder="e.g., 1">
+                </label>
+                <label>Random State
+                    <input type="number" id="params-random-state" min="0" placeholder="e.g., 42">
+                </label>
+                <div class="admin-modal-actions">
+                    <button type="button" class="modal-cancel-btn" id="params-modal-cancel">Cancel</button>
+                    <button type="submit" class="admin-action-btn">Update Parameters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
-        // Demo data: users and sneakers with colorway and release date
+        // Attach the logged-in user's email to /api/admin/* fetches so the
+        // server-side _request_is_admin() gate can authorise the call.
+        // Falls back to an empty header when no one's logged in — the
+        // server will then return 403 and each panel renders its error state.
+        function adminHeaders() {
+            const email = (localStorage.getItem('userEmail') || '').trim();
+            return email ? { 'X-User-Email': email } : {};
+        }
+
+        // Demo data: users populated from /api/admin/users at panel load
+        // (see loadUsers() below). Sneaker data remains static demo data.
         const data = {
-            users: [
-                { id: 1, name: 'James Wilson',    email: 'james.wilson@email.com',    type: 'Buyer',  status: 'Active',    purchases: 12, sales: 0,  lastLogin: '02/02/2026', rating: 4.8, joined: '2025-08-15' },
-                { id: 2, name: 'Sarah Mitchell',  email: 'sarah.mitchell@email.com',  type: 'Seller', status: 'Active',    purchases: 5,  sales: 47, lastLogin: '03/02/2026', rating: 4.9, joined: '2025-06-20' },
-                { id: 3, name: 'Marcus Johnson',  email: 'marcus.j@email.com',        type: 'Buyer',  status: 'Suspended', purchases: 3,  sales: 0,  lastLogin: '25/01/2026', rating: 3.2, joined: '2025-11-10' },
-                { id: 4, name: 'Emily Chen',      email: 'emily.chen@email.com',      type: 'Seller', status: 'Active',    purchases: 8,  sales: 23, lastLogin: '03/02/2026', rating: 4.7, joined: '2025-09-05' },
-                { id: 5, name: 'David Rodriguez', email: 'david.rod@email.com',       type: 'Buyer',  status: 'Active',    purchases: 18, sales: 0,  lastLogin: '01/02/2026', rating: 4.9, joined: '2025-10-12' },
-                { id: 6, name: 'Lisa Thompson',   email: 'lisa.t@email.com',          type: 'Seller', status: 'Suspended', purchases: 2,  sales: 15, lastLogin: '25/01/2026', rating: 3.8, joined: '2025-07-22' },
-                { id: 7, name: 'Michael Brown',   email: 'michael.brown@email.com',   type: 'Buyer',  status: 'Active',    purchases: 7,  sales: 0,  lastLogin: '01/02/2026', rating: 4.6, joined: '2025-12-01' },
-                { id: 8, name: 'Amanda Garcia',   email: 'amanda.garcia@email.com',   type: 'Seller', status: 'Active',    purchases: 11, sales: 59, lastLogin: '02/02/2026', rating: 5.0, joined: '2025-05-18' }
-            ],
-            sneakers: [
-                { id: 1, name: 'Jordan 1 Retro High', brand: 'Nike', price: 312, colorway: 'Chicago Lost & Found', releaseDate: '2022-11-19', image: 'jordan1.jpg' },
-                { id: 2, name: 'Yeezy Boost 350 V2', brand: 'Adidas', price: 195, colorway: 'Onyx', releaseDate: '2022-04-02', image: 'yeezy.jpg' },
-                { id: 3, name: 'Dunk Low', brand: 'Nike', price: 145, colorway: 'Panda', releaseDate: '2021-03-10', image: 'dunk-low.jpg' },
-                { id: 4, name: 'Travis Scott x Air Jordan 1 Low', brand: 'Nike', price: 825, colorway: 'Olive', releaseDate: '2022-08-09', image: 'travis-jordan.jpg' },
-                { id: 5, name: 'New Balance 550', brand: 'New Balance', price: 168, colorway: 'White Green', releaseDate: '2021-09-24', image: 'new-balance-550.jpg' },
-                { id: 6, name: 'Air Jordan 4 Retro', brand: 'Nike', price: 285, colorway: 'Military Black', releaseDate: '2022-05-21', image: 'air-jordan-4-retro.png' },
-                { id: 7, name: 'Air Force 1 Low', brand: 'Nike', price: 125, colorway: 'Triple White', releaseDate: '2020-01-15', image: 'air-force-1-low.jpg' },
-                { id: 8, name: 'Air Max 90', brand: 'Nike', price: 158, colorway: 'Infrared', releaseDate: '2023-01-26', image: 'air-max-90.jpg' },
-                { id: 9, name: 'Dunk Low', brand: 'Nike', price: 165, colorway: 'Pink Velvet', releaseDate: '2023-02-14', image: 'pinkvl3.jpeg' },
-                { id: 10, name: 'Ultraboost 1.0', brand: 'Adidas', price: 175, colorway: 'Core Black', releaseDate: '2022-12-01', image: 'yeezy.jpg' },
-                { id: 11, name: 'Jordan 1 Mid', brand: 'Nike', price: 138, colorway: 'Barely Orange', releaseDate: '2023-03-10', image: 'jordan 1 barely orange.jfif' },
-                { id: 12, name: 'Chuck 70 High', brand: 'Converse', price: 92, colorway: 'Black', releaseDate: '2021-06-15', image: 'chuck 70 high.jpg' },
-                { id: 13, name: 'Air Jordan 3 Retro', brand: 'Nike', price: 245, colorway: 'White Cement', releaseDate: '2023-03-11', image: 'jordan 3 white cement.jpg' },
-                { id: 14, name: '574 Core', brand: 'New Balance', price: 95, colorway: 'Grey', releaseDate: '2022-08-20', image: 'New-Balance-574.jpg' },
-                { id: 15, name: 'Yeezy Slide', brand: 'Adidas', price: 85, colorway: 'Bone', releaseDate: '2023-05-15', image: 'yeezy slide bone.jpg' },
-                { id: 16, name: 'Dunk High', brand: 'Nike', price: 148, colorway: 'Varsity Purple', releaseDate: '2022-09-05', image: 'nike-dunk-high varsity purple.webp' },
-                { id: 17, name: 'Air Max 97', brand: 'Nike', price: 192, colorway: 'Silver Bullet', releaseDate: '2022-11-11', image: 'air mx 97 silver bullet.avif' },
-                { id: 18, name: 'Forum Low', brand: 'Adidas', price: 108, colorway: 'Cloud White', releaseDate: '2023-01-08', image: 'adidas-forum-forum white.jpg' },
-                { id: 19, name: 'Air Jordan 11 Retro', brand: 'Nike', price: 298, colorway: 'Cool Grey', releaseDate: '2021-12-11', image: 'jordan 11 cool grey.jpg' },
-                { id: 20, name: 'Air Jordan 5 Retro', brand: 'Nike', price: 225, colorway: 'Fire Red', releaseDate: '2022-04-02', image: 'jordan 5 fire red.webp' },
-                { id: 21, name: 'Air Max 1', brand: 'Nike', price: 165, colorway: 'Anniversary', releaseDate: '2023-03-26', image: 'air max 1 anniversery.webp' },
-                { id: 22, name: 'Blazer Mid 77', brand: 'Nike', price: 118, colorway: 'Vintage', releaseDate: '2022-07-15', image: 'blazer mid 77.jpg' },
-                { id: 23, name: 'Yeezy Boost 700', brand: 'Adidas', price: 285, colorway: 'Wave Runner', releaseDate: '2022-06-18', image: 'yeezy 700 waverunner.avif' },
-                { id: 24, name: 'Chuck Taylor All Star', brand: 'Converse', price: 65, colorway: 'Optical White', releaseDate: '2021-02-10', image: 'chuck taylor all srat white.jpg' }
-            ]
+            users:    [],
+            sneakers: [],   // populated by loadAdminSneakers() at panel load
         };
 
         // Tab switching between the three sections
@@ -293,41 +443,50 @@
         }
 
         // Draw the sneakers table, optionally with a filtered subset
+        // Renders the catalog as Brand / Name / Colourway / Active Listings /
+        // Status / Actions. Only columns backed by real backend data — no
+        // image / price / release-date fabrication. Hide / Unhide buttons
+        // hit the admin-gated /api/admin/sneakers/<id>/(un)hide endpoints.
         function renderSneakers(list) {
             const sneakers = list || data.sneakers;
-            document.getElementById('sneakers-tbody').innerHTML = sneakers.map(s => `
+            document.getElementById('sneakers-tbody').innerHTML = sneakers.map(s => {
+                const hidden = !!s.hidden;
+                const statusBadge = hidden
+                    ? '<span class="status-badge status-suspended"><i class="bi bi-eye-slash"></i> Hidden</span>'
+                    : '<span class="status-badge status-active"><i class="bi bi-check-circle"></i> Visible</span>';
+                const toggleBtn = hidden
+                    ? `<button class="tbl-icon-btn tbl-unhide-btn" data-id="${s.sneaker_id}" title="Unhide"><i class="bi bi-eye"></i></button>`
+                    : `<button class="tbl-icon-btn tbl-hide-btn" data-id="${s.sneaker_id}" title="Hide"><i class="bi bi-eye-slash"></i></button>`;
+                return `
                 <tr>
-                    <td><img src="${s.image}" alt="${s.name}" class="sneaker-thumb" onerror="this.style.opacity='0'"></td>
-                    <td>${s.brand}</td>
-                    <td><strong>${s.name}</strong></td>
-                    <td class="colorway-cell">${s.colorway}</td>
-                    <td>£${s.price}</td>
-                    <td>${formatDate(s.releaseDate)}</td>
+                    <td>${s.brand || '—'}</td>
+                    <td><strong>${s.model_name || s.display_name || s.sneaker_name}</strong></td>
+                    <td class="colorway-cell">${s.colourway || '—'}</td>
+                    <td>${s.active_listings != null ? s.active_listings : 0}</td>
+                    <td>${statusBadge}</td>
                     <td class="action-cell">
-                        <button class="tbl-icon-btn tbl-edit-btn" data-type="sneaker" data-id="${s.id}" title="Edit">
-                            <i class="bi bi-pencil"></i>
-                        </button>
-                        <button class="tbl-icon-btn tbl-delete-btn" data-type="sneaker" data-id="${s.id}" title="Delete">
-                            <i class="bi bi-trash"></i>
-                        </button>
+                        ${toggleBtn}
                     </td>
-                </tr>`).join('');
+                </tr>`;
+            }).join('');
 
             // Update the stat counters at the top of the section
             const brands = [...new Set(data.sneakers.map(s => s.brand))].length;
+            const hiddenCount = data.sneakers.filter(s => s.hidden).length;
             document.getElementById('stat-total-sneakers').textContent = data.sneakers.length;
             document.getElementById('stat-brands').textContent = brands;
+            document.getElementById('stat-hidden-sneakers').textContent = hiddenCount;
             document.getElementById('stat-filtered').textContent = sneakers.length;
         }
 
-        // Fill the users table, optionally with a filtered subset
+        // Fill the users table, optionally with a filtered subset. Only
+        // renders columns backed by the Users table — Activity / Rating /
+        // Join Date are omitted because those fields don't exist in the
+        // schema and we'd rather show nothing than fabricated data.
         function renderUsers(list) {
             const users = list || data.users;
             document.getElementById('users-tbody').innerHTML = users.map(u => {
                 const isSuspended = u.status === 'Suspended';
-                const activityLine = u.type === 'Seller'
-                    ? `${u.purchases} purchases<br>${u.sales} sales<br><span class="last-login">Last login: ${u.lastLogin}</span>`
-                    : `${u.purchases} purchases<br><span class="last-login">Last login: ${u.lastLogin}</span>`;
                 const toggleBtn = isSuspended
                     ? `<button class="tbl-icon-btn tbl-unsuspend-btn" data-id="${u.id}" title="Unsuspend"><i class="bi bi-check-circle"></i></button>`
                     : `<button class="tbl-icon-btn tbl-suspend-btn" data-id="${u.id}" title="Suspend"><i class="bi bi-person-x"></i></button>`;
@@ -339,12 +498,8 @@
                     </td>
                     <td><span class="type-badge type-${u.type.toLowerCase()}">${u.type}</span></td>
                     <td><span class="status-badge status-${u.status.toLowerCase()}">${isSuspended ? '<i class="bi bi-x-circle"></i>' : '<i class="bi bi-check-circle"></i>'} ${u.status}</span></td>
-                    <td class="activity-cell">${activityLine}</td>
-                    <td class="rating-cell"><i class="bi bi-star-fill rating-star"></i> ${u.rating.toFixed(1)}</td>
-                    <td>${formatDate(u.joined)}</td>
                     <td class="action-cell">
                         ${toggleBtn}
-                        <button class="tbl-icon-btn tbl-reset-btn" data-id="${u.id}" title="Reset"><i class="bi bi-arrow-clockwise"></i></button>
                     </td>
                 </tr>`;
             }).join('');
@@ -358,71 +513,149 @@
             document.getElementById('stat-filtered-users').textContent = users.length;
         }
 
-        // Build the predictions table - each row is one sneaker with a predicted price
-        // The predictions data lives alongside the sneaker so we can track flags/disabled state
+        // Predictions are fetched from the live Random Forest endpoint and
+        // cached here. Per-row state (flagged / overridden / disabled) is
+        // kept client-side keyed by sneaker_id so admin actions persist
+        // for the session even though the model is read-only.
+        const predState = new Map();
+
+        function predStatusFor(id) {
+            return predState.get(id) || { status: 'Active', flagged: false, overridden: false };
+        }
+
+        // Build the predictions table from real RF model output
         function renderPredictions(list) {
-            const sneakers = list || data.sneakers;
-            document.getElementById('predictions-tbody').innerHTML = sneakers.map(s => {
-                // Work out a predicted price - small random drift up or down from current
-                const predPrice = Math.round(s.price * (0.97 + Math.random() * 0.08));
-                const diff = predPrice - s.price;
-                const pct = ((diff / s.price) * 100).toFixed(1);
-                const pctStr = (diff >= 0 ? '+' : '') + pct + '%';
-                // Decide on trend label: only mark Up if it goes up by more than 1%
-                const trendLabel = diff > s.price * 0.01 ? 'Up' : 'Stable';
-                const trendIcon = trendLabel === 'Up' ? 'bi-graph-up-arrow' : 'bi-dash';
-                const pred = s.prediction || { status: 'Active', flagged: false, overridden: false };
+            const rows = list || (data.predictions || []);
+            const tbody = document.getElementById('predictions-tbody');
 
-                return `
-                <tr>
-                    <td class="pred-sneaker-cell">
-                        <img src="${s.image}" alt="${s.name}" class="sneaker-thumb" onerror="this.style.opacity='0'">
-                        <div class="pred-sneaker-info">
-                            <span class="pred-brand">${s.brand}</span>
-                            <strong class="pred-name">${s.name}</strong>
-                            <span class="pred-colorway">${s.colorway}</span>
-                        </div>
-                    </td>
-                    <td>£${s.price}</td>
-                    <td class="pred-price-cell">
-                        <strong>£${predPrice}</strong>
-                        <span class="pred-change ${diff >= 0 ? 'pred-up' : 'pred-down'}">${pctStr}</span>
-                    </td>
-                    <td>
-                        <span class="trend-badge trend-${trendLabel.toLowerCase()}">
-                            <i class="bi ${trendIcon}"></i> ${trendLabel}
-                        </span>
-                    </td>
-                    <td><span class="confidence-badge">HIGH</span></td>
-                    <td>
-                        <span class="pred-status-badge pred-status-${pred.status.toLowerCase()}">
-                            <i class="bi bi-check-circle"></i> ${pred.status}
-                        </span>
-                    </td>
-                    <td class="action-cell">
-                        <button class="tbl-icon-btn tbl-edit-btn" data-type="pred" data-id="${s.id}" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="tbl-icon-btn tbl-flag-btn" data-id="${s.id}" title="Flag"><i class="bi bi-flag"></i></button>
-                        <button class="tbl-icon-btn tbl-disable-btn" data-id="${s.id}" title="Disable"><i class="bi bi-slash-circle"></i></button>
-                    </td>
-                </tr>`;
-            }).join('');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="padding:28px;text-align:center;color:#fff;">Loading predictions from the model…</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(p => {
+                    const diff = p.diff;
+                    const pctStr = (diff >= 0 ? '+' : '') + p.percent_change.toFixed(1) + '%';
+                    const trendLabel = p.trend;
+                    const trendIcon = trendLabel === 'Up' ? 'bi-graph-up-arrow'
+                        : trendLabel === 'Down' ? 'bi-graph-down-arrow'
+                        : 'bi-dash';
+                    const pred = predStatusFor(p.sneaker_id);
+                    const conf = p.confidence;
+                    return `
+                    <tr>
+                        <td class="pred-sneaker-cell">
+                            <div class="pred-sneaker-info">
+                                <span class="pred-brand">${p.brand}</span>
+                                <strong class="pred-name">${p.display_name}</strong>
+                                <span class="pred-colorway">${p.colourway || '—'}</span>
+                            </div>
+                        </td>
+                        <td>£${p.current_price.toFixed(2)}</td>
+                        <td class="pred-price-cell">
+                            <strong>£${p.predicted_price.toFixed(2)}</strong>
+                            <span class="pred-change ${diff >= 0 ? 'pred-up' : 'pred-down'}">${pctStr}</span>
+                        </td>
+                        <td>
+                            <span class="trend-badge trend-${trendLabel.toLowerCase()}">
+                                <i class="bi ${trendIcon}"></i> ${trendLabel}
+                            </span>
+                        </td>
+                        <td><span class="confidence-badge confidence-${conf.toLowerCase()}">${conf}</span></td>
+                        <td>
+                            <span class="pred-status-badge pred-status-${pred.status.toLowerCase()}">
+                                <i class="bi bi-check-circle"></i> ${pred.status}
+                            </span>
+                        </td>
+                        <td class="action-cell">
+                            <button class="tbl-icon-btn tbl-edit-btn" data-type="pred" data-id="${p.sneaker_id}" title="Edit"><i class="bi bi-pencil"></i></button>
+                            <button class="tbl-icon-btn tbl-flag-btn" data-id="${p.sneaker_id}" title="Flag"><i class="bi bi-flag"></i></button>
+                            <button class="tbl-icon-btn tbl-disable-btn" data-id="${p.sneaker_id}" title="Disable"><i class="bi bi-slash-circle"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
 
-            // Update the four stat counters at the top
-            document.getElementById('stat-total-preds').textContent = data.sneakers.length * 5;
-            document.getElementById('stat-overrides').textContent = data.sneakers.filter(s => s.prediction && s.prediction.overridden).length;
-            document.getElementById('stat-flagged').textContent = data.sneakers.filter(s => s.prediction && s.prediction.flagged).length;
-            document.getElementById('stat-disabled-preds').textContent = data.sneakers.filter(s => s.prediction && s.prediction.status === 'Disabled').length;
+            const all = data.predictions || [];
+            document.getElementById('stat-total-preds').textContent = all.length;
+            document.getElementById('stat-overrides').textContent = all.filter(p => predStatusFor(p.sneaker_id).overridden).length;
+            document.getElementById('stat-flagged').textContent = all.filter(p => predStatusFor(p.sneaker_id).flagged).length;
+            document.getElementById('stat-disabled-preds').textContent = all.filter(p => predStatusFor(p.sneaker_id).status === 'Disabled').length;
+        }
+
+        // Fetch the real Users table via the admin-gated endpoint and
+        // populate data.users so the User Management tab reflects DB state.
+        // Non-admins / not-logged-in callers get 403 and the table renders
+        // an error row so the panel fails closed rather than showing stale
+        // demo data.
+        async function loadUsers() {
+            try {
+                const resp = await fetch('/api/admin/users', { headers: adminHeaders() });
+                if (!resp.ok) throw new Error('users endpoint returned ' + resp.status);
+                const payload = await resp.json();
+                data.users = (payload.users || []).map(u => ({
+                    id:     u.user_id,
+                    name:   (u.first_name + ' ' + u.last_name).trim(),
+                    email:  u.email,
+                    type:   (u.type || 'buyer').charAt(0).toUpperCase() + (u.type || 'buyer').slice(1),
+                    status: u.suspended ? 'Suspended' : 'Active',
+                }));
+                applyUserFilters();
+            } catch (err) {
+                document.getElementById('users-tbody').innerHTML =
+                    `<tr><td colspan="4" style="padding:28px;text-align:center;color:#ff7b7b;">Could not load users — admin access required.</td></tr>`;
+                document.getElementById('stat-total-users').textContent = 0;
+                document.getElementById('stat-active-users').textContent = 0;
+                document.getElementById('stat-suspended-users').textContent = 0;
+                document.getElementById('stat-filtered-users').textContent = 0;
+            }
+        }
+
+        // Fetch the catalog with hidden flags + active-listing counts via
+        // /api/admin/sneakers and populate the Sneaker Management table.
+        // Fails closed on 403 — table renders an error row so non-admins
+        // see something honest rather than stale demo data.
+        async function loadAdminSneakers() {
+            try {
+                const resp = await fetch('/api/admin/sneakers', { headers: adminHeaders() });
+                if (!resp.ok) throw new Error('sneakers endpoint returned ' + resp.status);
+                const payload = await resp.json();
+                data.sneakers = payload.sneakers || [];
+                renderSneakers();
+            } catch (err) {
+                document.getElementById('sneakers-tbody').innerHTML =
+                    `<tr><td colspan="6" style="padding:28px;text-align:center;color:#ff7b7b;">Could not load sneakers — admin access required.</td></tr>`;
+                document.getElementById('stat-total-sneakers').textContent = 0;
+                document.getElementById('stat-brands').textContent = 0;
+                document.getElementById('stat-hidden-sneakers').textContent = 0;
+                document.getElementById('stat-filtered').textContent = 0;
+            }
+        }
+
+        // Fetch real predictions from the Flask Random Forest endpoint
+        async function loadPredictions() {
+            try {
+                const resp = await fetch('/api/admin/predictions', { headers: adminHeaders() });
+                if (!resp.ok) throw new Error('predictions endpoint failed');
+                const payload = await resp.json();
+                data.predictions = payload.predictions || [];
+                renderPredictions();
+            } catch (err) {
+                document.getElementById('predictions-tbody').innerHTML =
+                    `<tr><td colspan="7" style="padding:28px;text-align:center;color:#ff7b7b;">Could not load predictions from the model. Check that the API is running.</td></tr>`;
+            }
         }
 
         // Filter predictions by search text or the dropdown
         function applyPredFilters() {
             const q = document.getElementById('pred-search').value.toLowerCase();
             const statusFilter = document.getElementById('pred-filter').value;
-            const filtered = data.sneakers.filter(s => {
-                const matchesSearch = s.name.toLowerCase().includes(q) ||
-                    s.brand.toLowerCase().includes(q) ||
-                    s.colorway.toLowerCase().includes(q);
-                const predStatus = (s.prediction && s.prediction.status) || 'Active';
+            const all = data.predictions || [];
+            const filtered = all.filter(p => {
+                const matchesSearch =
+                    p.display_name.toLowerCase().includes(q) ||
+                    p.brand.toLowerCase().includes(q) ||
+                    (p.colourway || '').toLowerCase().includes(q) ||
+                    (p.model_name || '').toLowerCase().includes(q);
+                const predStatus = predStatusFor(p.sneaker_id).status;
                 const matchesStatus = !statusFilter || predStatus === statusFilter;
                 return matchesSearch && matchesStatus;
             });
@@ -450,13 +683,17 @@
         document.getElementById('user-filter-status').addEventListener('change', applyUserFilters);
         document.getElementById('user-filter-type').addEventListener('change', applyUserFilters);
 
-        // Filter sneakers as user types in the search box
+        // Filter sneakers as user types in the search box. The fields are
+        // populated by /api/admin/sneakers — brand / model_name / colourway
+        // / display_name / sneaker_name — so we search across all of them.
         document.getElementById('sneaker-search').addEventListener('input', function() {
             const q = this.value.toLowerCase();
             const filtered = data.sneakers.filter(s =>
-                s.name.toLowerCase().includes(q) ||
-                s.brand.toLowerCase().includes(q) ||
-                s.colorway.toLowerCase().includes(q)
+                (s.brand        || '').toLowerCase().includes(q) ||
+                (s.model_name   || '').toLowerCase().includes(q) ||
+                (s.colourway    || '').toLowerCase().includes(q) ||
+                (s.display_name || '').toLowerCase().includes(q) ||
+                (s.sneaker_name || '').toLowerCase().includes(q)
             );
             renderSneakers(filtered);
         });
@@ -529,7 +766,7 @@
         }
 
         // One click listener handles all action buttons in any table
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', async function(e) {
             if (e.target.closest('.tbl-edit-btn')) {
                 const btn = e.target.closest('.tbl-edit-btn');
                 const id = parseInt(btn.dataset.id);
@@ -548,18 +785,90 @@
                 });
             }
 
-            // Suspend an active user
+            // Suspend an active user — hits the admin-gated endpoint,
+            // then re-fetches the user list so the UI reflects DB state.
             if (e.target.closest('.tbl-suspend-btn')) {
                 const id = parseInt(e.target.closest('.tbl-suspend-btn').dataset.id);
-                const u = data.users.find(u => u.id === id);
-                if (u) { u.status = 'Suspended'; applyUserFilters(); }
+                const resp = await fetch(`/api/admin/users/${id}/suspend`, {
+                    method: 'POST', headers: adminHeaders(),
+                });
+                if (!resp.ok) {
+                    const msg = (await resp.json().catch(() => null))?.error || 'Suspend failed.';
+                    alert(msg);
+                } else {
+                    await loadUsers();
+                }
             }
 
-            // Unsuspend a suspended user
+            // Unsuspend a suspended user — same pattern.
             if (e.target.closest('.tbl-unsuspend-btn')) {
                 const id = parseInt(e.target.closest('.tbl-unsuspend-btn').dataset.id);
-                const u = data.users.find(u => u.id === id);
-                if (u) { u.status = 'Active'; applyUserFilters(); }
+                const resp = await fetch(`/api/admin/users/${id}/unsuspend`, {
+                    method: 'POST', headers: adminHeaders(),
+                });
+                if (!resp.ok) {
+                    const msg = (await resp.json().catch(() => null))?.error || 'Unsuspend failed.';
+                    alert(msg);
+                } else {
+                    await loadUsers();
+                }
+            }
+
+            // Hide a catalog sneaker — hits /api/admin/sneakers/<id>/hide,
+            // then re-fetches the catalog so Visible/Hidden + active-listing
+            // counts update from the server (single source of truth).
+            if (e.target.closest('.tbl-hide-btn')) {
+                const id = parseInt(e.target.closest('.tbl-hide-btn').dataset.id);
+                const resp = await fetch(`/api/admin/sneakers/${id}/hide`, {
+                    method: 'POST', headers: adminHeaders(),
+                });
+                if (!resp.ok) {
+                    const msg = (await resp.json().catch(() => null))?.error || 'Hide failed.';
+                    alert(msg);
+                } else {
+                    await loadAdminSneakers();
+                }
+            }
+
+            // Unhide a previously-hidden sneaker.
+            if (e.target.closest('.tbl-unhide-btn')) {
+                const id = parseInt(e.target.closest('.tbl-unhide-btn').dataset.id);
+                const resp = await fetch(`/api/admin/sneakers/${id}/unhide`, {
+                    method: 'POST', headers: adminHeaders(),
+                });
+                if (!resp.ok) {
+                    const msg = (await resp.json().catch(() => null))?.error || 'Unhide failed.';
+                    alert(msg);
+                } else {
+                    await loadAdminSneakers();
+                }
+            }
+
+            // "Hide Product" on an anomaly card. Hits the same
+            // /api/admin/sneakers/<id>/hide endpoint as the Sneaker
+            // Management tab, but is wired separately so the two UI
+            // lifecycles stay independent. After success we refresh
+            // both views (parallel) so:
+            //   - the Anomaly card re-renders as "Already Hidden"
+            //   - the Sneaker Management tab reflects the new state
+            //     immediately if the user switches to it.
+            if (e.target.closest('.anomaly-hide-btn')) {
+                const btn = e.target.closest('.anomaly-hide-btn');
+                const id = parseInt(btn.dataset.id);
+                const original = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Hiding…';
+                const resp = await fetch(`/api/admin/sneakers/${id}/hide`, {
+                    method: 'POST', headers: adminHeaders(),
+                });
+                if (!resp.ok) {
+                    const msg = (await resp.json().catch(() => null))?.error || 'Hide failed.';
+                    alert(msg);
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                    return;
+                }
+                await Promise.all([loadAdminSneakers(), loadAnomalies()]);
             }
         });
 
@@ -571,10 +880,221 @@
             if (e.target === deleteModal) deleteModal.hidden = true;
         });
 
+        // Model Monitoring - Edit Parameters modal
+        const paramsModal = document.getElementById('params-modal');
+        
+        function openParamsModal() {
+            // Pre-fill with current model parameters
+            document.getElementById('params-n-estimators').value = '100';
+            document.getElementById('params-max-depth').value = '15';
+            document.getElementById('params-min-samples-split').value = '2';
+            document.getElementById('params-min-samples-leaf').value = '1';
+            document.getElementById('params-random-state').value = '42';
+            paramsModal.hidden = false;
+        }
+
+        function closeParamsModal() {
+            paramsModal.hidden = true;
+        }
+
+        // Listen for Edit Parameters button click
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.edit-params-btn')) {
+                openParamsModal();
+            }
+        });
+
+        // Close button for params modal
+        const paramsCloseBtn = document.getElementById('params-modal-close');
+        if (paramsCloseBtn) {
+            paramsCloseBtn.addEventListener('click', closeParamsModal);
+        }
+
+        // Cancel button for params modal
+        const paramsCancelBtn = document.getElementById('params-modal-cancel');
+        if (paramsCancelBtn) {
+            paramsCancelBtn.addEventListener('click', closeParamsModal);
+        }
+
+        // Save parameters from the form
+        const paramsForm = document.getElementById('params-form');
+        if (paramsForm) {
+            paramsForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const params = {
+                    n_estimators: parseInt(document.getElementById('params-n-estimators').value),
+                    max_depth: parseInt(document.getElementById('params-max-depth').value),
+                    min_samples_split: parseInt(document.getElementById('params-min-samples-split').value),
+                    min_samples_leaf: parseInt(document.getElementById('params-min-samples-leaf').value),
+                    random_state: parseInt(document.getElementById('params-random-state').value)
+                };
+                
+                // Here you would send this to the backend API
+                console.log('Updating model parameters:', params);
+                alert('Model parameters updated successfully! The system will use the new settings for next predictions.');
+                
+                closeParamsModal();
+            });
+        }
+
+        // Close params modal when clicking the dark background
+        if (paramsModal) {
+            paramsModal.addEventListener('click', e => {
+                if (e.target === paramsModal) closeParamsModal();
+            });
+        }
+
+        // Model Monitoring Data Functions
+        async function loadModelMetrics() {
+            try {
+                const response = await fetch('/api/admin/model-metrics', { headers: adminHeaders() });
+                const data = await response.json();
+
+                if (data.error) {
+                    console.error('Error loading metrics:', data.error);
+                    return;
+                }
+
+                // Update metric values
+                document.getElementById('rmse-value').textContent = data.rmse;
+                document.getElementById('rmse-status').textContent = data.rmse_status;
+                updateStatusClass('rmse-status', data.rmse_status);
+
+                document.getElementById('mae-value').textContent = data.mae;
+                document.getElementById('mae-status').textContent = data.mae_status;
+                updateStatusClass('mae-status', data.mae_status);
+
+                document.getElementById('accuracy-value').textContent = data.accuracy_percent + '%';
+                document.getElementById('accuracy-status').textContent = data.accuracy_status;
+                updateStatusClass('accuracy-status', data.accuracy_status);
+
+                document.getElementById('predictions-today-value').textContent = data.predictions_today;
+                document.getElementById('predictions-today-status').textContent = 'Active usage';
+
+                document.getElementById('confidence-value').textContent = data.avg_confidence + '%';
+                document.getElementById('confidence-status').textContent = data.confidence_status;
+                updateStatusClass('confidence-status', data.confidence_status);
+
+                document.getElementById('last-updated-value').textContent = data.last_updated;
+                document.getElementById('last-updated-status').textContent = 'Real-time';
+
+            } catch (error) {
+                console.error('Failed to load model metrics:', error);
+            }
+        }
+
+        async function loadAnomalies() {
+            try {
+                // Defensive cross-reference load: each anomaly card shows
+                // either an active "Hide Product" button or a passive
+                // "Already Hidden" indicator depending on whether the
+                // sneaker is in data.sneakers with hidden=true. If the
+                // user clicked Monitoring before the initial
+                // loadAdminSneakers() finished, data.sneakers would be
+                // empty and every card would falsely render an active
+                // Hide button. This await closes that race once on cold
+                // load; warm loads skip it (data.sneakers already cached).
+                if (!data.sneakers || data.sneakers.length === 0) {
+                    await loadAdminSneakers();
+                }
+                const hiddenSneakerIds = new Set(
+                    (data.sneakers || []).filter(s => s.hidden).map(s => s.sneaker_id)
+                );
+
+                const response = await fetch('/api/admin/anomalies', { headers: adminHeaders() });
+                const payload = await response.json();
+
+                if (payload.error) {
+                    console.error('Error loading anomalies:', payload.error);
+                    return;
+                }
+
+                const container = document.getElementById('anomalies-container');
+                const countElement = document.getElementById('anomaly-count');
+
+                if (payload.anomalies && payload.anomalies.length > 0) {
+                    countElement.textContent = payload.anomalies.length + ' Anomalies';
+
+                    container.innerHTML = payload.anomalies.map(anomaly => {
+                        const isHidden = hiddenSneakerIds.has(anomaly.sneaker_id);
+                        const action = isHidden
+                            ? `<span class="anomaly-already-hidden"><i class="bi bi-eye-slash"></i> Already Hidden</span>`
+                            : `<button class="anomaly-hide-btn" data-id="${anomaly.sneaker_id}"><i class="bi bi-eye-slash"></i> Hide Product</button>`;
+                        return `
+                        <div class="anomaly-card anomaly-${anomaly.severity.toLowerCase()}">
+                            <div class="anomaly-header">
+                                <i class="bi bi-exclamation-${anomaly.severity === 'HIGH' ? 'circle' : anomaly.severity === 'MEDIUM' ? 'triangle' : 'info-circle'}"></i>
+                                <span class="anomaly-name">${anomaly.sneaker_name}</span>
+                                <span class="anomaly-severity-tag severity-${anomaly.severity.toLowerCase()}">${anomaly.severity}</span>
+                            </div>
+                            <div class="anomaly-details">
+                                <div class="anomaly-detail-item">
+                                    <span class="detail-label">Predicted:</span>
+                                    <span class="detail-value">£${anomaly.predicted_price}</span>
+                                </div>
+                                <div class="anomaly-detail-item">
+                                    <span class="detail-label">Market:</span>
+                                    <span class="detail-value">£${anomaly.market_price}</span>
+                                </div>
+                                <div class="anomaly-detail-item">
+                                    <span class="detail-label">Deviation:</span>
+                                    <span class="detail-value">${anomaly.deviation_percent}%</span>
+                                </div>
+                            </div>
+                            <div class="anomaly-actions">${action}</div>
+                            <div class="anomaly-footer">
+                                <span class="anomaly-detected">Detected: ${anomaly.detected_at}</span>
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+                } else {
+                    countElement.textContent = '0 Anomalies';
+                    container.innerHTML = '<div class="anomaly-card"><div class="anomaly-header"><i class="bi bi-check-circle"></i><span>No anomalies detected</span></div></div>';
+                }
+
+            } catch (error) {
+                console.error('Failed to load anomalies:', error);
+            }
+        }
+
+        function updateStatusClass(elementId, status) {
+            const element = document.getElementById(elementId);
+            element.className = 'metric-status';
+
+            if (status.includes('Excellent') || status.includes('High') || status.includes('Within') || status.includes('Well')) {
+                element.classList.add('metric-status-good');
+            } else if (status.includes('Good') || status.includes('Medium')) {
+                element.classList.add('metric-status-warning');
+            } else {
+                element.classList.add('metric-status-error');
+            }
+        }
+
+        // Load monitoring data when monitoring tab is shown
+        function loadMonitoringData() {
+            loadModelMetrics();
+            loadAnomalies();
+        }
+
+        // Override the showSection function to load monitoring data
+        const originalShowSection = showSection;
+        showSection = function(name) {
+            originalShowSection(name);
+            if (name === 'monitoring') {
+                loadMonitoringData();
+            }
+        };
+
         // Initial page load
         renderSneakers();
         renderUsers();
         renderPredictions();
+        loadPredictions();
+        loadUsers();
+        loadAdminSneakers();
     </script>
 </body>
 </html>

@@ -158,17 +158,17 @@
                 <div class="action-card red">
                     <h3>Quick Add Listing</h3>
                     <p>List a new sneaker for sale</p>
-                    <button>Add Listing</button>
+                    <button onclick="window.location.href='add-new-listing.html'">Add Listing</button>
                 </div>
                 <div class="action-card blue">
                     <h3>Pending Orders</h3>
                     <p id="pending-orders-text">2 orders awaiting shipment</p>
-                    <button>View Orders</button>
+                    <button onclick="window.location.href='sales-orders.html'">View Orders</button>
                 </div>
                 <div class="action-card green">
                     <h3>Available Balance</h3>
                     <p id="available-balance-text">£937 ready for payout</p>
-                    <button>Request Payout</button>
+                    <button onclick="window.location.href='payouts.html'">Request Payout</button>
                 </div>
             </div>
 
@@ -421,6 +421,52 @@
                 availableBalanceTextEl.textContent = toCurrency(summary.availableBalance || 0) + ' ready for payout';
             }
         }
+
+        // Seed sample payout history for the current month if the seller
+        // hasn't recorded any sales yet — gives the dashboard realistic
+        // "Sales This Month" / revenue chart numbers without waiting for
+        // a real checkout. Only runs once per browser since we persist
+        // the seed back into localStorage.
+        (function seedSampleMonthSales() {
+            const KEY = 'sellerPayoutHistory';
+            let history = readJson(KEY, []);
+            if (!Array.isArray(history)) history = [];
+
+            const now = new Date();
+            const thisMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+            const alreadyHasThisMonth = history.some(item => {
+                const d = new Date(item?.date);
+                if (Number.isNaN(d.getTime())) return false;
+                const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                return key === thisMonth;
+            });
+            if (alreadyHasThisMonth) return;
+
+            // 6 sample sales spread across the current month, totalling
+            // roughly £1.5k–£2k so the chart bar visibly lifts.
+            const samples = [
+                { sneaker: 'Air Jordan 1 Retro High Chicago', price: 312, day:  3 },
+                { sneaker: 'Adidas Yeezy Boost 350 V2 Zebra', price: 195, day:  7 },
+                { sneaker: 'Nike Air Force 1 Low Triple White', price: 125, day: 11 },
+                { sneaker: 'Dunk Low Panda',                   price: 145, day: 14 },
+                { sneaker: 'New Balance 550 White Green',      price: 168, day: 18 },
+                { sneaker: 'Nike Air Max 90 Infrared',         price: 158, day: 22 },
+            ];
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            samples.forEach((s, idx) => {
+                const day = Math.min(s.day, lastDay);
+                const sale = new Date(now.getFullYear(), now.getMonth(), day, 10 + idx);
+                history.push({
+                    id: 'SAMPLE-' + thisMonth + '-' + (idx + 1),
+                    date: sale.toISOString(),
+                    amount: s.price,
+                    sneaker: s.sneaker,
+                    buyer: 'Sample Buyer',
+                    type: 'sale',
+                });
+            });
+            try { localStorage.setItem(KEY, JSON.stringify(history)); } catch (_) {}
+        })();
 
         updateDashboardMetrics();
 

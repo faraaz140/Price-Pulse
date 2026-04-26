@@ -31,22 +31,22 @@
 .form-label {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.75rem;
-    color: #8891aa;
-    font-weight: 500;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: #fff;
+    font-weight: 600;
 }
 
-.form-label i { font-size: 0.8rem; }
+.form-label i { font-size: 1rem; }
 
 .form-input,
 .form-textarea {
     background: #0e1118;
     border: 1px solid #1e2230;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 0.85rem;
-    color: #e4e6ee;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 1.05rem;
+    color: #fff;
     font-family: inherit;
     transition: border-color 0.15s;
     outline: none;
@@ -59,13 +59,13 @@
 
 /* ── SAVE / UPDATE BUTTONS ── */
 .settings-save-btn {
-    padding: 9px 20px;
+    padding: 12px 26px;
     background: #e3000f;
     color: #fff;
     border: none;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
     cursor: pointer;
     font-family: inherit;
     transition: background 0.15s;
@@ -136,3 +136,12 @@
     font-size: 0.75rem;
     font-weight: 600;
 }
+
+/* Make the sidebar brand clickable without underlining it */
+a.sidebar-brand {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+a.sidebar-brand:hover h1 { opacity: 0.85; }

@@ -97,6 +97,21 @@
 
             <form class="listing-form" id="listing-form" novalidate>
 
+                <!-- Sneaker selection -->
+                <div class="form-card sneaker-search-card">
+                    <h3 class="form-card-title">Find Your Sneaker</h3>
+                    <p class="sneaker-search-copy">Pick the sneaker you're listing from the dropdown — options are grouped by brand. Market intelligence below updates automatically.</p>
+
+                    <div class="sneaker-select-wrapper">
+                        <select class="form-input sneaker-select" id="sneaker-select" required>
+                            <option value="" disabled selected>Loading sneakers…</option>
+                        </select>
+                    </div>
+
+                    <input type="hidden" id="field-sneaker-id" name="sneaker_id" value="">
+                    <input type="hidden" id="field-sneaker-name" name="sneaker_name" value="">
+                </div>
+
                 <!-- Basic Information -->
                 <div class="form-card">
                     <h3 class="form-card-title">Basic Information</h3>
@@ -177,28 +192,29 @@
                             <div class="mkt-title">Market Price Suggestions</div>
                             <div class="mkt-row">
                                 <span class="mkt-label">Lowest Listing:</span>
-                                <span class="mkt-value">£285</span>
+                                <span class="mkt-value" id="mkt-lowest">—</span>
                             </div>
                             <div class="mkt-row">
                                 <span class="mkt-label">Highest Bid:</span>
-                                <span class="mkt-value">£270</span>
+                                <span class="mkt-value" id="mkt-highest">—</span>
                             </div>
                             <div class="mkt-row">
                                 <span class="mkt-label">Average Market:</span>
-                                <span class="mkt-value mkt-green">£278</span>
+                                <span class="mkt-value mkt-green" id="mkt-average">—</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="market-confidence-panel">
+                    <div class="market-confidence-panel" id="market-intelligence-panel" data-state="empty">
+                        <div class="market-confidence-loading" aria-hidden="true"></div>
+
                         <div class="market-confidence-header">
                             <div>
                                 <p class="market-confidence-kicker">Market Intelligence</p>
                                 <h4 class="market-confidence-title">Predicted Price Range (Next 30 Days)</h4>
-                                <p class="market-confidence-copy">This gives sellers a quick confidence band before they publish a listing.</p>
+                                <p class="market-confidence-copy" id="market-confidence-copy">Search for a sneaker above to see its predicted price range and sell-through estimate.</p>
                             </div>
                             <div class="market-confidence-tabs" aria-label="Prediction view selector">
-                                <button type="button" class="market-confidence-tab">Historical</button>
                                 <button type="button" class="market-confidence-tab active">Predicted</button>
                             </div>
                         </div>
@@ -211,15 +227,15 @@
                                 <span class="confidence-range-marker high"></span>
 
                                 <div class="confidence-range-point low">
-                                    <strong class="range-value-low">£255</strong>
+                                    <strong class="range-value-low mkt-fade">—</strong>
                                     <span>Low</span>
                                 </div>
                                 <div class="confidence-range-point target">
-                                    <strong class="range-value-target">£278</strong>
+                                    <strong class="range-value-target mkt-fade">—</strong>
                                     <span>Target</span>
                                 </div>
                                 <div class="confidence-range-point high">
-                                    <strong class="range-value-high">£301</strong>
+                                    <strong class="range-value-high mkt-fade">—</strong>
                                     <span>High</span>
                                 </div>
                             </div>
@@ -229,13 +245,12 @@
                             <div class="pricing-recommendation-icon">£</div>
                             <div class="pricing-recommendation-body">
                                 <h5>Pricing Recommendation</h5>
-                                <p class="pricing-recommendation-copy">
-                                    Based on market analysis, we recommend listing between
-                                    <span class="highlight-low">£255</span> and <span class="highlight-high">£301</span>.
+                                <p class="pricing-recommendation-copy mkt-fade" id="pricing-recommendation-copy">
+                                    Select a sneaker to see a tailored pricing recommendation.
                                 </p>
                                 <div class="recommendation-target-row">
-                                    <span class="recommendation-target-badge">Target: £278</span>
-                                    <span class="recommendation-target-note">This is sitting close to the current market average.</span>
+                                    <span class="recommendation-target-badge mkt-fade">Target: —</span>
+                                    <span class="recommendation-target-note mkt-fade">Awaiting sneaker selection.</span>
                                 </div>
                             </div>
                         </div>
@@ -247,12 +262,12 @@
                                     <div class="confidence-meter">
                                         <div class="confidence-meter-fill"></div>
                                     </div>
-                                    <span class="confidence-meter-value">78%</span>
+                                    <span class="confidence-meter-value mkt-fade">—</span>
                                 </div>
                             </div>
                             <div class="confidence-metric-card">
-                                <label>Avg Days to Sell</label>
-                                <div class="days-to-sell-value">12-18</div>
+                                <label>Confidence Range</label>
+                                <div class="confidence-range-value mkt-fade">—</div>
                             </div>
                         </div>
                     </div>
@@ -321,109 +336,357 @@
 
         fileInput.addEventListener('change', () => addFiles(fileInput.files));
 
-        const listingPriceInput = document.getElementById('field-price');
-        const conditionSelect = document.getElementById('field-condition');
-        const averageMarketEl = document.querySelector('.mkt-green');
-        const listingConfidencePanel = document.querySelector('.market-confidence-panel');
+        // ── Sneaker select + market intelligence ──
+        const sneakerSelect     = document.getElementById('sneaker-select');
+        const hiddenSneakerId   = document.getElementById('field-sneaker-id');
+        const hiddenSneakerName = document.getElementById('field-sneaker-name');
+        const brandSelect       = document.getElementById('field-brand');
+        const modelInput        = document.getElementById('field-model');
+        const colorwayInput     = document.getElementById('field-colorway');
+        const panel             = document.getElementById('market-intelligence-panel');
+        const panelCopy         = document.getElementById('market-confidence-copy');
+        const recommendationCopy = document.getElementById('pricing-recommendation-copy');
 
-        function clamp(value, min, max) {
-            return Math.min(Math.max(value, min), max);
-        }
+        // Catalog fetched once on page load — keyed by sneaker_id so we
+        // can look up display_name / brand / model / colourway on change
+        // without making an extra round-trip.
+        const sneakerCatalog = new Map();
 
-        function parseMoney(text) {
-            return parseFloat(String(text || '').replace(/[^0-9.]/g, '')) || 0;
-        }
+        const formatMoney = (v) => {
+            if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+            return '£' + Number(v).toLocaleString('en-GB', { maximumFractionDigits: 0 });
+        };
 
-        function formatMoney(value) {
-            return '£' + Number(value || 0).toFixed(0);
-        }
+        // Fade an element's text content: fade out → swap text → fade in.
+        // The .mkt-fade class defines the transition in CSS. is-fading applies
+        // opacity:0 while the new value is being set so the change doesn't
+        // flash abruptly for the seller.
+        const fadeSwap = (el, nextText) => {
+            if (!el) return;
+            if (el.textContent === nextText) return;
+            el.classList.add('is-fading');
+            window.setTimeout(() => {
+                el.textContent = nextText;
+                el.classList.remove('is-fading');
+            }, 160);
+        };
 
-        function updateListingConfidencePanel() {
-            if (!listingConfidencePanel) return;
+        const fadeSwapHTML = (el, nextHTML) => {
+            if (!el) return;
+            el.classList.add('is-fading');
+            window.setTimeout(() => {
+                el.innerHTML = nextHTML;
+                el.classList.remove('is-fading');
+            }, 160);
+        };
 
-            const conditionMultiplierMap = {
-                'New': 1,
-                'Like New': 0.97,
-                'Lightly Used': 0.9,
-                'Used': 0.82
-            };
+        const rangeValueLow      = panel.querySelector('.range-value-low');
+        const rangeValueTarget   = panel.querySelector('.range-value-target');
+        const rangeValueHigh     = panel.querySelector('.range-value-high');
+        const mktLowestEl        = document.getElementById('mkt-lowest');
+        const mktHighestEl       = document.getElementById('mkt-highest');
+        const mktAverageEl       = document.getElementById('mkt-average');
+        const targetBadge        = panel.querySelector('.recommendation-target-badge');
+        const targetNote         = panel.querySelector('.recommendation-target-note');
+        const meterFill          = panel.querySelector('.confidence-meter-fill');
+        const meterValue         = panel.querySelector('.confidence-meter-value');
+        const confidenceRangeValue = panel.querySelector('.confidence-range-value');
+        const markerLow          = panel.querySelector('.confidence-range-marker.low');
+        const markerTarget       = panel.querySelector('.confidence-range-marker.target');
+        const markerHigh         = panel.querySelector('.confidence-range-marker.high');
+        const pointLow           = panel.querySelector('.confidence-range-point.low');
+        const pointTarget        = panel.querySelector('.confidence-range-point.target');
+        const pointHigh          = panel.querySelector('.confidence-range-point.high');
 
-            const averageMarket = parseMoney(averageMarketEl?.textContent) || 278;
-            const enteredPrice = parseFloat(listingPriceInput.value);
-            const selectedCondition = conditionSelect.value || 'New';
-            const conditionMultiplier = conditionMultiplierMap[selectedCondition] || 1;
-            const targetPrice = averageMarket * conditionMultiplier;
-            const spreadPct = selectedCondition === 'New' ? 0.09 : selectedCondition === 'Like New' ? 0.1 : selectedCondition === 'Lightly Used' ? 0.12 : 0.15;
-            const lowPrice = targetPrice * (1 - spreadPct);
-            const highPrice = targetPrice * (1 + spreadPct);
-            const livePrice = Number.isFinite(enteredPrice) && enteredPrice > 0 ? enteredPrice : targetPrice;
-            const distancePct = Math.abs(livePrice - targetPrice) / Math.max(targetPrice, 1) * 100;
-            const confidenceScore = Math.round(clamp(91 - (spreadPct * 100) - (distancePct * 1.6), 52, 91));
-
-            let lowDays = 12;
-            let highDays = 18;
-            let note = 'This is sitting close to the current market average.';
-
-            if (livePrice > highPrice) {
-                lowDays = 20;
-                highDays = 29;
-                note = 'Your asking price is above the suggested band, so sell-through could be slower.';
-            } else if (livePrice < lowPrice) {
-                lowDays = 7;
-                highDays = 12;
-                note = 'Your asking price is below the suggested band, which should help it move faster.';
-            } else if (livePrice > targetPrice) {
-                lowDays = 14;
-                highDays = 21;
-                note = 'You are pricing slightly above target, which still looks realistic for this condition.';
-            }
-
+        const layoutRangePositions = (lowPrice, targetPrice, highPrice) => {
             const leftPad = 4;
             const rightPad = 96;
-            const targetPct = leftPad + (((targetPrice - lowPrice) / Math.max(highPrice - lowPrice, 1)) * (rightPad - leftPad));
-
+            const span = Math.max(highPrice - lowPrice, 1);
+            const targetPct = leftPad + ((targetPrice - lowPrice) / span) * (rightPad - leftPad);
             [
-                ['.confidence-range-marker.low', leftPad],
-                ['.confidence-range-marker.target', targetPct],
-                ['.confidence-range-marker.high', rightPad],
-                ['.confidence-range-point.low', leftPad],
-                ['.confidence-range-point.target', targetPct],
-                ['.confidence-range-point.high', rightPad]
-            ].forEach(([selector, pct]) => {
-                const element = listingConfidencePanel.querySelector(selector);
-                if (element) element.style.left = pct + '%';
+                [markerLow, leftPad], [pointLow, leftPad],
+                [markerTarget, targetPct], [pointTarget, targetPct],
+                [markerHigh, rightPad], [pointHigh, rightPad],
+            ].forEach(([el, pct]) => {
+                if (el) el.style.left = pct + '%';
+            });
+        };
+
+        const resetMarketIntelligence = () => {
+            panel.dataset.state = 'empty';
+            fadeSwap(rangeValueLow, '—');
+            fadeSwap(rangeValueTarget, '—');
+            fadeSwap(rangeValueHigh, '—');
+            fadeSwap(mktLowestEl, '—');
+            fadeSwap(mktHighestEl, '—');
+            fadeSwap(mktAverageEl, '—');
+            fadeSwap(targetBadge, 'Target: —');
+            fadeSwap(targetNote, 'Awaiting sneaker selection.');
+            fadeSwap(meterValue, '—');
+            fadeSwap(confidenceRangeValue, '—');
+            fadeSwapHTML(recommendationCopy, 'Select a sneaker to see a tailored pricing recommendation.');
+            if (panelCopy) panelCopy.textContent = 'Search for a sneaker above to see its predicted price range and sell-through estimate.';
+            if (meterFill) meterFill.style.width = '0%';
+            layoutRangePositions(0, 50, 100);
+        };
+
+        const applyMarketIntelligence = (data) => {
+            panel.dataset.state = 'ready';
+            fadeSwap(rangeValueLow, formatMoney(data.low_price));
+            fadeSwap(rangeValueTarget, formatMoney(data.target_price));
+            fadeSwap(rangeValueHigh, formatMoney(data.high_price));
+            fadeSwap(mktLowestEl, formatMoney(data.low_price));
+            fadeSwap(mktHighestEl, formatMoney(data.high_price));
+            fadeSwap(mktAverageEl, formatMoney(data.target_price));
+            fadeSwap(targetBadge, 'Target: ' + formatMoney(data.target_price));
+            fadeSwap(targetNote,
+                data.source === 'model'
+                    ? 'Target derived from the Random Forest 30-day prediction.'
+                    : 'Target is the median of recent historical sales for this sneaker.'
+            );
+            fadeSwap(meterValue, data.market_confidence + '%');
+            fadeSwap(confidenceRangeValue, formatMoney(data.low_price) + ' – ' + formatMoney(data.high_price));
+            const recHTML = 'Based on market analysis, we recommend listing between '
+                + '<span class="highlight-low">' + formatMoney(data.low_price) + '</span> and '
+                + '<span class="highlight-high">' + formatMoney(data.high_price) + '</span>.';
+            fadeSwapHTML(recommendationCopy, recHTML);
+            if (panelCopy) panelCopy.textContent = 'Live market intelligence for ' + data.sneaker_name + '.';
+            if (meterFill) {
+                window.requestAnimationFrame(() => {
+                    meterFill.style.width = Math.max(0, Math.min(100, data.market_confidence)) + '%';
+                });
+            }
+            layoutRangePositions(data.low_price, data.target_price, data.high_price);
+        };
+
+        let marketRequestToken = 0;
+
+        const fetchMarketIntelligence = async (sneakerId) => {
+            const token = ++marketRequestToken;
+            panel.dataset.state = 'loading';
+            try {
+                const resp = await fetch('/api/market-intelligence?sneaker_id=' + encodeURIComponent(sneakerId));
+                if (token !== marketRequestToken) return;
+                if (!resp.ok) {
+                    resetMarketIntelligence();
+                    if (panelCopy) panelCopy.textContent = 'We couldn\'t load market data for this sneaker. Try another selection.';
+                    return;
+                }
+                const data = await resp.json();
+                if (token !== marketRequestToken) return;
+                applyMarketIntelligence(data);
+            } catch (err) {
+                if (token !== marketRequestToken) return;
+                resetMarketIntelligence();
+                if (panelCopy) panelCopy.textContent = 'Network error while loading market data. Check your connection and try again.';
+            }
+        };
+
+        // ── Brand-grouped <select> population ──
+        const populateSneakerSelect = async () => {
+            try {
+                const resp = await fetch('/api/sneakers/all');
+                if (!resp.ok) throw new Error('Failed to load catalog');
+                const data = await resp.json();
+
+                sneakerSelect.innerHTML = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                placeholder.textContent = 'Select a sneaker…';
+                sneakerSelect.appendChild(placeholder);
+
+                (data.groups || []).forEach(group => {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = group.brand;
+                    group.sneakers.forEach(item => {
+                        sneakerCatalog.set(String(item.sneaker_id), item);
+                        const opt = document.createElement('option');
+                        opt.value = String(item.sneaker_id);
+                        opt.textContent = item.display_name;
+                        optgroup.appendChild(opt);
+                    });
+                    sneakerSelect.appendChild(optgroup);
+                });
+
+                // If the seller arrived from a detail page's Sell button,
+                // the URL carries ?name=&brand=&colourway= — try to match
+                // those against the catalog and preselect the sneaker so
+                // the market intelligence block populates automatically.
+                autoSelectFromQueryParams();
+            } catch (err) {
+                sneakerSelect.innerHTML = '';
+                const errOpt = document.createElement('option');
+                errOpt.value = '';
+                errOpt.disabled = true;
+                errOpt.selected = true;
+                errOpt.textContent = 'Could not load sneakers — refresh to retry.';
+                sneakerSelect.appendChild(errOpt);
+            }
+        };
+
+        const autoSelectFromQueryParams = () => {
+            const params = new URLSearchParams(window.location.search);
+            const rawName = (params.get('name') || '').trim();
+            const rawBrand = (params.get('brand') || '').trim();
+            const rawColour = (params.get('colourway') || '').trim();
+            if (!rawName && !rawBrand && !rawColour) return;
+
+            // Collapse to lowercase alphanumerics so matches survive
+            // hyphenation / spacing / casing differences between detail
+            // pages and the catalog's display_name.
+            const normalise = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const targetName = normalise(rawName);
+            const targetBrand = normalise(rawBrand);
+            const targetColour = normalise(rawColour);
+
+            let best = null;
+            let bestScore = 0;
+            sneakerCatalog.forEach(item => {
+                const itemHay = normalise(item.display_name + ' ' + item.sneaker_name + ' ' + item.brand + ' ' + item.colourway);
+                let score = 0;
+                if (targetName && itemHay.includes(targetName)) score += 4;
+                if (targetBrand && normalise(item.brand).includes(targetBrand)) score += 1;
+                if (targetColour && normalise(item.colourway).includes(targetColour)) score += 2;
+                // Reward exact display_name match highest so duplicates
+                // with overlapping colourways still land on the right row.
+                if (normalise(item.display_name) === targetName) score += 5;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = item;
+                }
             });
 
-            const lowValue = listingConfidencePanel.querySelector('.range-value-low');
-            const targetValue = listingConfidencePanel.querySelector('.range-value-target');
-            const highValue = listingConfidencePanel.querySelector('.range-value-high');
-            const recommendationLow = listingConfidencePanel.querySelector('.highlight-low');
-            const recommendationHigh = listingConfidencePanel.querySelector('.highlight-high');
-            const targetBadge = listingConfidencePanel.querySelector('.recommendation-target-badge');
-            const targetNote = listingConfidencePanel.querySelector('.recommendation-target-note');
-            const meterFill = listingConfidencePanel.querySelector('.confidence-meter-fill');
-            const meterValue = listingConfidencePanel.querySelector('.confidence-meter-value');
-            const daysToSell = listingConfidencePanel.querySelector('.days-to-sell-value');
+            if (best && bestScore >= 3) {
+                sneakerSelect.value = String(best.sneaker_id);
+                selectSneaker(best);
+            } else {
+                // No catalog match — still prefill the Basic Information
+                // fields from the URL so the seller isn't starting blank.
+                if (rawBrand && brandSelect) {
+                    const match = [...brandSelect.options].find(o => o.value === rawBrand || o.textContent === rawBrand);
+                    brandSelect.value = match ? (match.value || match.textContent) : 'Other';
+                }
+                if (rawName && modelInput) modelInput.value = rawName;
+                if (rawColour && colorwayInput) colorwayInput.value = rawColour;
+            }
+        };
 
-            if (lowValue) lowValue.textContent = formatMoney(lowPrice);
-            if (targetValue) targetValue.textContent = formatMoney(targetPrice);
-            if (highValue) highValue.textContent = formatMoney(highPrice);
-            if (recommendationLow) recommendationLow.textContent = formatMoney(lowPrice);
-            if (recommendationHigh) recommendationHigh.textContent = formatMoney(highPrice);
-            if (targetBadge) targetBadge.textContent = 'Target: ' + formatMoney(targetPrice);
-            if (targetNote) targetNote.textContent = note;
-            if (meterFill) meterFill.style.width = confidenceScore + '%';
-            if (meterValue) meterValue.textContent = confidenceScore + '%';
-            if (daysToSell) daysToSell.textContent = lowDays + '-' + highDays;
-        }
+        const selectSneaker = (item) => {
+            hiddenSneakerId.value = item.sneaker_id;
+            hiddenSneakerName.value = item.sneaker_name;
+            // Auto-fill the existing Basic Information fields so the seller
+            // doesn't have to re-enter brand / model / colourway after
+            // picking from the dropdown.
+            if (item.brand && brandSelect) {
+                const options = [...brandSelect.options];
+                const match = options.find(o => o.value === item.brand || o.textContent === item.brand);
+                brandSelect.value = match ? (match.value || match.textContent) : 'Other';
+            }
+            if (item.model_name && modelInput) modelInput.value = item.model_name;
+            if (item.colourway && colorwayInput) colorwayInput.value = item.colourway;
+            fetchMarketIntelligence(item.sneaker_id);
+        };
 
-        listingPriceInput.addEventListener('input', updateListingConfidencePanel);
-        conditionSelect.addEventListener('change', updateListingConfidencePanel);
-        updateListingConfidencePanel();
+        sneakerSelect.addEventListener('change', (e) => {
+            const id = e.target.value;
+            if (!id) {
+                hiddenSneakerId.value = '';
+                hiddenSneakerName.value = '';
+                resetMarketIntelligence();
+                return;
+            }
+            const item = sneakerCatalog.get(String(id));
+            if (item) selectSneaker(item);
+        });
+
+        resetMarketIntelligence();
+
+        // ── Edit mode ──
+        // When the URL carries ?edit=<listing_id> we switch the form into
+        // an edit-in-place flow: prefill every field from the existing
+        // listing, lock the sneaker + size (those drive the ML predictions
+        // and shouldn't change after creation), and PUT to /api/listings/<id>
+        // on submit instead of POSTing a new row.
+        const editId = (() => {
+            const v = new URLSearchParams(window.location.search).get('edit');
+            const n = v ? Number(v) : NaN;
+            return Number.isFinite(n) && n > 0 ? n : null;
+        })();
+        let editingListing = null;
+
+        const enterEditMode = (listing) => {
+            editingListing = listing;
+            // Update headings / button label.
+            const heading = document.querySelector('.page-heading h2');
+            const sub     = document.querySelector('.page-heading p');
+            if (heading) heading.textContent = 'Edit Listing';
+            if (sub)     sub.textContent = 'Update price, condition, quantity or description for this listing.';
+            const publishBtn = document.querySelector('.btn-publish');
+            if (publishBtn) publishBtn.textContent = 'Save Changes';
+            // Pre-fill the sneaker select + lock it.
+            if (listing.sneaker_id != null) {
+                sneakerSelect.value = String(listing.sneaker_id);
+                const item = sneakerCatalog.get(String(listing.sneaker_id));
+                if (item) selectSneaker(item);
+            }
+            sneakerSelect.disabled = true;
+            // Pre-fill basic info.
+            const sizeEl = document.getElementById('field-size');
+            const condEl = document.getElementById('field-condition');
+            const qtyEl  = document.getElementById('field-qty');
+            const descEl = document.getElementById('field-desc');
+            const priceEl = document.getElementById('field-price');
+            if (sizeEl) {
+                if (![...sizeEl.options].some(o => o.value === String(listing.shoe_size))) {
+                    const opt = document.createElement('option');
+                    opt.value = String(listing.shoe_size);
+                    opt.textContent = String(listing.shoe_size);
+                    sizeEl.appendChild(opt);
+                }
+                sizeEl.value = String(listing.shoe_size);
+                sizeEl.disabled = true;  // size is locked once the listing exists
+            }
+            if (condEl)  condEl.value  = listing.condition || 'New';
+            if (qtyEl)   qtyEl.value   = listing.quantity != null ? listing.quantity : 1;
+            if (descEl)  descEl.value  = listing.description || '';
+            if (priceEl) priceEl.value = listing.listing_price || '';
+            // Show the existing image as a preview.
+            if (listing.image_path) {
+                const img = document.createElement('img');
+                img.src = listing.image_path;
+                img.className = 'preview-thumb';
+                img.alt = 'Current image';
+                preview.appendChild(img);
+            }
+        };
+
+        const loadEditTarget = async () => {
+            if (!editId) return;
+            try {
+                const r = await fetch(`/api/listings/${editId}`);
+                if (!r.ok) throw new Error('not found');
+                const d = await r.json();
+                if (d?.listing) enterEditMode(d.listing);
+            } catch (_) {
+                alert("Couldn't load this listing for editing.");
+            }
+        };
+
+        // Populate the catalog first so enterEditMode can find the entry,
+        // then fetch the listing to edit (if any).
+        populateSneakerSelect().then(loadEditTarget);
+
+        // Tracks every image the seller attaches — both click-selected and
+        // drag-dropped — so the submit handler has a single source of truth
+        // to read from. (Drag-dropped files don't auto-populate fileInput.files.)
+        const attachedImages = [];
 
         function addFiles(files) {
             [...files].forEach(file => {
                 if (!file.type.startsWith('image/')) return;
+                attachedImages.push(file);
                 const reader = new FileReader();
                 reader.onload = ev => {
                     const img = document.createElement('img');
@@ -436,10 +699,86 @@
         }
 
         // ── Form submit ──
-        document.getElementById('listing-form').addEventListener('submit', e => {
+        // Submits exactly one listing row per click. When the seller has
+        // attached an image in the upload zone above, the first file is
+        // sent alongside the form fields as multipart/form-data so the
+        // backend can persist it and surface it on the Browse card + the
+        // product detail page.
+        document.getElementById('listing-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            alert('Listing published!');
-            window.location.href = 'my-listings.html';
+            if (!hiddenSneakerId.value) {
+                alert('Please select a sneaker from the search results before publishing.');
+                sneakerSelect.focus();
+                return;
+            }
+            const shoeSize     = document.getElementById('field-size').value;
+            const condition    = document.getElementById('field-condition').value;
+            const listingPrice = parseFloat(document.getElementById('field-price').value);
+            const quantity     = parseInt(document.getElementById('field-qty').value, 10);
+            const description  = document.getElementById('field-desc').value;
+            if (!shoeSize || !condition || !(listingPrice > 0)) {
+                alert('Please complete size, condition and listing price before publishing.');
+                return;
+            }
+            if (Number.isFinite(quantity) && quantity < 0) {
+                alert('Quantity must be 0 or greater.');
+                return;
+            }
+
+            const form = new FormData();
+            form.append('sneaker_id',    hiddenSneakerId.value);
+            form.append('sneaker_name',  hiddenSneakerName.value);
+            form.append('shoe_size',     shoeSize);
+            form.append('condition',     condition);
+            form.append('listing_price', String(listingPrice));
+            form.append('retail_price',  '0');
+            form.append('quantity',      String(Number.isFinite(quantity) ? quantity : 1));
+            form.append('description',   description || '');
+            const firstImage = attachedImages[0];
+            if (firstImage) form.append('image', firstImage);
+
+            const isEdit = editingListing && editingListing.listing_id;
+            const endpoint = isEdit ? `/api/listings/${editingListing.listing_id}` : '/api/listings';
+            const method = isEdit ? 'PUT' : 'POST';
+            const headers = { 'X-User-Email': (localStorage.getItem('userEmail') || '').toLowerCase() };
+
+            try {
+                const resp = await fetch(endpoint, { method, body: form, headers });
+                // Older Flask builds (before the multipart endpoint) return a
+                // 400 HTML page rather than JSON. Read the text first and try
+                // to parse it so we can surface a real error instead of a
+                // misleading "network error" toast when the server replied.
+                const raw = await resp.text();
+                let data = null;
+                try { data = raw ? JSON.parse(raw) : null; } catch (_) { /* non-JSON body */ }
+                if (!resp.ok || !(data && data.ok)) {
+                    if (resp.status === 403) {
+                        alert("You don't own this listing — log in as the seller who created it.");
+                        return;
+                    }
+                    const msg = (data && data.error)
+                        || (!data && resp.status + ' ' + resp.statusText + ' — restart Flask so the new upload endpoint is loaded')
+                        || resp.statusText;
+                    alert((isEdit ? 'Could not save changes: ' : 'Could not publish listing: ') + msg);
+                    return;
+                }
+                // Remember newly-created listings so the My Listings page can
+                // fetch them back later (irrelevant for edits).
+                if (!isEdit) {
+                    try {
+                        const key = 'myListingIds';
+                        const existing = JSON.parse(localStorage.getItem(key) || '[]');
+                        if (data.listing_id && !existing.includes(data.listing_id)) {
+                            existing.unshift(data.listing_id);
+                            localStorage.setItem(key, JSON.stringify(existing));
+                        }
+                    } catch (_) { /* ignore storage failures */ }
+                }
+                alert(isEdit ? 'Changes saved!' : 'Listing published!');
+                window.location.href = 'my-listings.html';
+            } catch (err) {
+                alert('Network error while publishing. Please try again.');
+            }
         });
 
         document.getElementById('btn-draft').addEventListener('click', () => {

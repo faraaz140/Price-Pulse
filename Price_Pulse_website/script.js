@@ -265,6 +265,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Re-append in sorted order so visual order updates immediately.
                 productsGrid.appendChild(item.link);
             });
+
+            renderNoResultsMessage(sortedItems.length === 0, query);
+        }
+
+        function renderNoResultsMessage(show, query) {
+            // Build the empty-state element on first need and reuse it after
+            // that. Kept inside .products-grid so the filter sidebar stays
+            // put and the message spans the full card area.
+            let empty = document.getElementById('no-results-message');
+            if (!empty) {
+                empty = document.createElement('div');
+                empty.id = 'no-results-message';
+                empty.className = 'no-results-message';
+                empty.innerHTML = `
+                    <div class="no-results-icon" aria-hidden="true">🔍</div>
+                    <h3 class="no-results-title">No sneakers found</h3>
+                    <p class="no-results-sub"></p>
+                    <button type="button" class="no-results-reset">Reset filters</button>
+                `;
+                productsGrid.appendChild(empty);
+                empty.querySelector('.no-results-reset')
+                    .addEventListener('click', () => resetFiltersToDefault());
+            }
+
+            if (!show) {
+                empty.style.display = 'none';
+                return;
+            }
+
+            const sub = empty.querySelector('.no-results-sub');
+            sub.textContent = query
+                ? `We couldn't find anything matching “${query}”. Try a different keyword or clear your filters.`
+                : `Nothing matches the current filter combination. Try widening your selection.`;
+            empty.style.display = '';
+            // Ensure the message sits at the end of the grid even after the
+            // real cards were re-appended above.
+            productsGrid.appendChild(empty);
         }
 
         // Listen for both typing and dropdown changes.
@@ -370,19 +407,47 @@ document.addEventListener('DOMContentLoaded', () => {
     // Safe to call on pages with top nav; function exits quietly otherwise.
 
     function setupTopNavSellButton() {
-        // Make the header Sell button route into seller listing flow.
-        const sellBtn = document.getElementById('sell-btn');
-        if (!sellBtn) return;
+        // Wire every Sell button on the page: the top-nav one
+        // (#sell-btn) plus the action-row one (.sell-btn) that sits next
+        // to Buy / Add to Basket. Both forward the sneaker's metadata as
+        // query params so the listing form can auto-select the sneaker.
+        const sellButtons = [
+            document.getElementById('sell-btn'),
+            ...document.querySelectorAll('.sell-btn'),
+        ].filter(Boolean);
+        if (!sellButtons.length) return;
 
-        sellBtn.addEventListener('click', () => {
+        const buildTarget = () => {
+            const nameEl = document.querySelector('.product-header h1')
+                || document.querySelector('#product-detail h1');
+            const brandEl = document.querySelector('.brand-label');
+            const colorEl = document.querySelector('.colorway-label');
+
+            const params = new URLSearchParams();
+            if (nameEl)  params.set('name',      nameEl.textContent.trim());
+            if (brandEl) params.set('brand',     brandEl.textContent.trim());
+            if (colorEl) params.set('colourway', colorEl.textContent.trim());
+            const query = params.toString();
+            return 'add-new-listing.html' + (query ? ('?' + query) : '');
+        };
+
+        const onSellClick = (event) => {
+            event.preventDefault();
+            const target = buildTarget();
             const role = localStorage.getItem('userRole');
             if (role === 'seller') {
-                window.location.href = 'add-new-listing.html';
+                window.location.href = target;
             } else {
-                // If not logged in as a seller, send to seller login first.
-                window.location.href = 'login.html?role=seller';
+                // If not logged in as a seller, bounce to seller login —
+                // carry the target through so the user lands on the
+                // prefilled listing form after they authenticate.
+                const loginQuery = new URLSearchParams({ role: 'seller', next: target }).toString();
+                window.location.href = 'login.html?' + loginQuery;
             }
-        });
+        };
+
+        // Dedupe in case the same element matches both selectors.
+        new Set(sellButtons).forEach(btn => btn.addEventListener('click', onSellClick));
     }
 
     setupTopNavSellButton();
@@ -1105,6 +1170,67 @@ document.addEventListener('DOMContentLoaded', () => {
         'chuck taylor all star':            60,
     };
 
+    // On the homepage, prefetch the 30-day predicted price for every card
+    // and render it inline beneath the "30-Day Prediction" button so the
+    // figure is visible at a glance without needing to click.
+    async function prefetchCardPredictions() {
+        const cards = document.querySelectorAll('.product-card');
+        cards.forEach(async card => {
+            const btn = card.querySelector('.prediction-btn');
+            if (!btn) return;
+            // Strip any pre-baked "£XXX %" suffix from the button label.
+            btn.textContent = '30-Day Prediction';
+            const sneakerName = card.querySelector('h4')?.textContent.trim() || '';
+            const brand = card.querySelector('.brand')?.textContent.trim() || 'Nike';
+            const retail = retailPriceLookup[sneakerName.toLowerCase()] || 100;
+            if (!sneakerName) return;
+
+            // Inject (or re-use) a paragraph below the button.
+            let out = card.querySelector('.card-predicted-price');
+            if (!out) {
+                out = document.createElement('p');
+                out.className = 'card-predicted-price';
+                out.textContent = 'Predicted: …';
+                btn.insertAdjacentElement('afterend', out);
+            }
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        brand, sneaker_name: sneakerName,
+                        retail_price: retail, shoe_size: 10,
+                        buyer_region: 'California', days_ahead: 30,
+                    }),
+                    signal: AbortSignal.timeout(5000),
+                });
+                if (!response.ok) throw new Error('api');
+                const data = await response.json();
+                out.textContent = 'Predicted: £' + Number(data.predicted_price).toFixed(2);
+            } catch (_) {
+                out.textContent = 'Predicted: unavailable';
+            }
+
+            // Update the 12-month range + average from real historical data.
+            try {
+                const url = 'http://127.0.0.1:5000/stats?sneaker_name='
+                    + encodeURIComponent(sneakerName);
+                const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+                if (!r.ok) return;
+                const stats = await r.json();
+                const rangeEl = card.querySelector('.range-row .range');
+                const avgEl = card.querySelector('.range-row .avg');
+                // Show first-month → last-month so the range matches the
+                // direction of the historical chart on the detail page.
+                if (rangeEl) rangeEl.textContent =
+                    '£' + Math.round(stats.first) + ' → £' + Math.round(stats.last);
+                if (avgEl) avgEl.textContent =
+                    'Avg: £' + Math.round(stats.avg);
+            } catch (_) { /* keep hardcoded fallback on failure */ }
+        });
+    }
+
     function setupPredictionButtons() {
         const predBtns = document.querySelectorAll('.prediction-btn');
         if (!predBtns.length) return;
@@ -1189,7 +1315,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Show the prediction in a clean modal
                     modal.querySelector('#prediction-modal-sneaker').textContent = sneakerName;
                     modal.querySelector('#prediction-modal-price').textContent =
-                        '$' + data.predicted_price.toFixed(2);
+                        '£' + data.predicted_price.toFixed(2);
                     modal.style.display = 'flex';
 
                 } catch (err) {
@@ -1208,6 +1334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     setupPredictionButtons();
+    prefetchCardPredictions();
     // Hooks up every "30-Day Prediction" button to the Flask ML API.
 
     function setupDetailPagePrediction() {
@@ -1270,6 +1397,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const statValueEls = predBox.querySelectorAll('.stat-item .stat-value');
         const changeValueEl = statValueEls[0] || null;
         const confidenceValueEl = statValueEls[1] || null;
+        // Blank out the hardcoded placeholder figures (e.g. "+1.85%", "HIGH")
+        // in the detail-page templates — they're only meaningful once the
+        // prediction API returns, and the real numbers render in red below.
+        if (changeValueEl) {
+            changeValueEl.textContent = '';
+            changeValueEl.className = 'stat-value';
+        }
+        if (confidenceValueEl) {
+            confidenceValueEl.textContent = '';
+            confidenceValueEl.className = 'stat-value';
+        }
 
         if (!predBox.querySelector('.market-confidence-panel')) {
             const confidencePanel = document.createElement('div');
@@ -1282,7 +1420,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <p class="market-confidence-copy">Based on historical trends and the current model prediction.</p>
                     </div>
                     <div class="market-confidence-tabs" aria-label="Prediction view selector">
-                        <button type="button" class="market-confidence-tab">Historical</button>
                         <button type="button" class="market-confidence-tab active">Predicted</button>
                     </div>
                 </div>
@@ -1295,15 +1432,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="confidence-range-marker high"></span>
 
                         <div class="confidence-range-point low">
-                            <strong class="range-value-low">$0</strong>
+                            <strong class="range-value-low">£0</strong>
                             <span>Low</span>
                         </div>
                         <div class="confidence-range-point target">
-                            <strong class="range-value-target">$0</strong>
+                            <strong class="range-value-target">£0</strong>
                             <span>Target</span>
                         </div>
                         <div class="confidence-range-point high">
-                            <strong class="range-value-high">$0</strong>
+                            <strong class="range-value-high">£0</strong>
                             <span>High</span>
                         </div>
                     </div>
@@ -1488,8 +1625,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return Math.min(Math.max(stdev * 2, 0.05), 0.2);
         }
 
-        function formatUsd(value) {
-            return '$' + Number(value || 0).toFixed(0);
+        function formatGbp(value) {
+            return '£' + Number(value || 0).toFixed(0);
         }
 
         function clamp(value, min, max) {
@@ -1532,9 +1669,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (element) element.style.left = pct + '%';
             });
 
-            if (lowValueEl) lowValueEl.textContent = formatUsd(adjustedLow);
-            if (targetValueEl) targetValueEl.textContent = formatUsd(adjustedPredicted);
-            if (highValueEl) highValueEl.textContent = formatUsd(adjustedHigh);
+            if (lowValueEl) lowValueEl.textContent = formatGbp(adjustedLow);
+            if (targetValueEl) targetValueEl.textContent = formatGbp(adjustedPredicted);
+            if (highValueEl) highValueEl.textContent = formatGbp(adjustedHigh);
             if (confidenceMeterFillEl) confidenceMeterFillEl.style.width = confidenceScore + '%';
             if (confidenceMeterValueEl) confidenceMeterValueEl.textContent = confidenceScore + '%';
             if (daysToSellValueEl) daysToSellValueEl.textContent = lowDays + '-' + highDays;
@@ -1593,11 +1730,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const legendPred = document.querySelector('.legend-predicted');
             const legendConf = document.querySelector('.legend-confidence');
             if (legendPred) {
-                legendPred.querySelectorAll('span')[1].textContent = 'Predicted Price: $' + Math.round(predicted);
+                legendPred.querySelectorAll('span')[1].textContent = 'Predicted Price: £' + Math.round(predicted);
                 legendPred.style.display = 'inline-flex';
             }
             if (legendConf) {
-                legendConf.querySelectorAll('span')[1].textContent = 'Confidence Range ($' + confLow + ' - $' + confHigh + ')';
+                legendConf.querySelectorAll('span')[1].textContent = 'Confidence Range (£' + confLow + ' - £' + confHigh + ')';
                 legendConf.style.display = showConfidence ? 'inline-flex' : 'none';
             }
 
@@ -1695,11 +1832,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                 label(ctx) {
                                     // show a hint with the trend direction on the predicted dot
                                     if (ctx.dataset.label === 'Predicted' && ctx.raw !== null) {
-                                        return [trendLabel, '$' + ctx.raw];
+                                        return [trendLabel, '£' + ctx.raw];
                                     }
                                     // show the price for the historical line
                                     if (ctx.dataset.label === 'Historical Price' && ctx.raw !== null) {
-                                        return 'Price: $' + ctx.raw;
+                                        return 'Price: £' + ctx.raw;
                                     }
                                     // hide the halo dataset from the tooltip
                                     return null;
@@ -1727,8 +1864,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             ticks: {
                                 color: '#888',
                                 font: { size: 11 },
-                                // prefix every y-axis label with a dollar sign
-                                callback: v => '$' + v
+                                // prefix every y-axis label with a pound sign
+                                callback: v => '£' + v
                             }
                         }
                     }
@@ -1738,6 +1875,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // --- price box helpers ---
 
+        // Adds (or updates) a plain-English sentence under the Confidence
+        // range stat so buyers know what the £X – £Y actually means.
+        // Injected at runtime so every detail page picks it up without
+        // having to edit 25 templates.
+        function renderConfidenceExplain(target, low, high) {
+            // Remove any legacy standalone box left over from the earlier
+            // layout — the explanation now lives inline next to the label.
+            const legacy = predBox.querySelector('.prediction-confidence-explain');
+            if (legacy) legacy.remove();
+
+            // The Confidence stat-item is the second one in the grid.
+            const confItem = predBox.querySelectorAll('.stat-item')[1];
+            if (!confItem) return;
+            const labelEl = confItem.querySelector('label');
+            if (!labelEl) return;
+
+            let el = confItem.querySelector('.prediction-confidence-inline');
+            if (!el) {
+                el = document.createElement('span');
+                el.className = 'prediction-confidence-inline';
+                el.style.cssText =
+                    'margin-left:10px;color:#cbd5e1;font-size:12px;' +
+                    'font-weight:400;line-height:1.4;';
+                labelEl.appendChild(el);
+            }
+            const fmt = (v) => '£' + Number(v).toFixed(2);
+            const lo = Number(low), hi = Number(high), t = Number(target);
+            if (Number.isFinite(lo) && Number.isFinite(hi) && Number.isFinite(t)) {
+                el.textContent =
+                    `— Most likely between ${fmt(lo)} and ${fmt(hi)}, ` +
+                    `but could be ${fmt(t)} if recent trends continue.`;
+            } else {
+                el.textContent = '';
+            }
+        }
+
         function updateDisplayedPrice() {
             // find which condition button is currently selected
             const selectedBtn    = predBox.querySelector('.condition-btn.selected');
@@ -1746,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Condition changes the resale value, but it does not require a fresh API call.
             const adjusted = basePredictedPrice * multiplier;
-            priceValueEl.textContent = '$' + adjusted.toFixed(2);
+            priceValueEl.textContent = '£' + adjusted.toFixed(2);
 
             // Compare the adjusted prediction against the most recent historical point on the chart.
             const baseline = Math.max(Number(changeBaselinePrice) || retailPrice || 1, 1);
@@ -1766,12 +1939,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const bandWidthPct = (Math.abs(adjustedHigh - adjustedLow) / Math.max(adjusted, 1)) * 100;
 
                 confidenceValueEl.textContent =
-                    '$' + adjustedLow.toFixed(2) + ' - $' + adjustedHigh.toFixed(2);
+                    '£' + adjustedLow.toFixed(2) + ' - £' + adjustedHigh.toFixed(2);
 
                 let confidenceClass = 'confidence-medium';
                 if (bandWidthPct <= 8) confidenceClass = 'confidence-high';
                 else if (bandWidthPct > 16) confidenceClass = 'confidence-low';
                 confidenceValueEl.className = 'stat-value ' + confidenceClass;
+
+                renderConfidenceExplain(adjusted, adjustedLow, adjustedHigh);
             }
 
             if (baseConfidenceLow !== null && baseConfidenceHigh !== null) {
@@ -1814,6 +1989,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     : data.predicted_price * 1.02;
                 buildOrUpdateChart(data.predicted_price, baseConfidenceLow, baseConfidenceHigh);
                 updateDisplayedPrice();
+                renderExplanationPanel(data);
+                fetchAndRenderSellers();
 
             } catch (err) {
                 // If the live prediction endpoint fails, fall back to a simple history-based estimate.
@@ -1830,7 +2007,338 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Keep the history chart visible even when the API is offline.
                 buildOrUpdateChart(fallbackPredicted, baseConfidenceLow, baseConfidenceHigh);
                 updateDisplayedPrice();
+                renderExplanationPanel(null);
+                fetchAndRenderSellers();
             }
+        }
+
+        // -----------------------------------------------------------------
+        // Fairness indicators injected into the existing seller cards.
+        // The detail-page HTML already has .seller-item cards with names,
+        // tiers, prices, sizes and buttons. We fetch per-seller pricing
+        // from /listings, then for each matching card:
+        //   1. Update the displayed price to the DB-seeded value
+        //   2. Append a fairness band + retail comparison inside the card
+        //   3. Re-sort the cards by fairness (undervalued first)
+        //   4. Add a summary line above the list
+        // -----------------------------------------------------------------
+        const FAIRNESS_SORT = { undervalued: 0, fairly_priced: 1, overpriced: 2, unavailable: 3 };
+        const CONDITION_DISPLAY = {
+            perfect: 'New', like_new: 'New (Minor Defects)',
+            lightly_used: 'Lightly Used', used: 'Used',
+        };
+
+        async function fetchAndRenderSellers() {
+            console.log('[PP] fetchAndRenderSellers called, sneaker:', sneakerName);
+            try {
+                const url = 'http://127.0.0.1:5000/listings?sneaker_name='
+                    + encodeURIComponent(sneakerName);
+                const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+                console.log('[PP] /listings status:', response.status);
+                if (!response.ok) return;
+                const data = await response.json();
+                console.log('[PP] listings count:', data.listings?.length, 'cards:', document.querySelectorAll('.seller-item').length);
+                injectFairnessIntoCards(data);
+                console.log('[PP] injection done');
+            } catch (err) { console.error('[PP] ERROR:', err); }
+        }
+
+        function injectFairnessIntoCards(data) {
+            const listings = Array.isArray(data.listings) ? data.listings : [];
+            if (!listings.length) return;
+
+            // Build a lookup by seller name (lowercase) → listing data.
+            // Also aggregate the seller's total quantity across all of
+            // their active listings for this sneaker so we can refresh
+            // the "X items in stock" line per card from real DB state.
+            const byName = {};
+            const stockByName = {};
+            for (const l of listings) {
+                const key = l.seller_name.toLowerCase();
+                byName[key] = l;
+                const qty = Number(l.quantity != null ? l.quantity : 1) || 0;
+                stockByName[key] = (stockByName[key] || 0) + qty;
+            }
+
+            // Hide hardcoded seller cards whose seller has no active listing
+            // for this sneaker (e.g. they paused / deleted theirs). The
+            // /listings endpoint filters by active = 1, so anything missing
+            // from `byName` shouldn't appear as an "available seller" here.
+            document.querySelectorAll('.seller-item').forEach(card => {
+                const nameEl = card.querySelector('.seller-name-btn, .seller-info h3');
+                if (!nameEl) return;
+                const name = nameEl.textContent.trim().toLowerCase();
+                if (!byName[name]) {
+                    card.style.display = 'none';
+                    card.setAttribute('data-hidden-reason', 'no-active-listing');
+                } else {
+                    // Reset in case a previous render hid it and the seller
+                    // has since resumed their listing.
+                    card.style.display = '';
+                    card.removeAttribute('data-hidden-reason');
+                }
+            });
+
+            const cards = document.querySelectorAll('.seller-item');
+            const tooltip = 'Fairness is based on the condition-adjusted predicted resale price from the Random Forest model. It is an estimate from historical market data, not a guaranteed market price.';
+
+            for (let i = 0; i < cards.length; i++) {
+                const card = cards[i];
+                try {
+                const nameEl = card.querySelector('.seller-name-btn, .seller-info h3');
+                if (!nameEl) continue;
+                const name = nameEl.textContent.trim().toLowerCase();
+                const l = byName[name];
+                if (!l) continue;
+
+                // 1. Update the displayed price from £312 → actual seeded price.
+                const priceEl = card.querySelector('.seller-price');
+                if (priceEl) {
+                    const strongEl = priceEl.querySelector('strong');
+                    if (strongEl) strongEl.textContent = '£' + l.listing_price.toFixed(2);
+                }
+
+                // Refresh the "X items in stock" line so it tracks the
+                // seller's real DB quantity for this sneaker — when the
+                // seller bumps quantity in the My Listings edit modal,
+                // the next render of this page picks up the new total.
+                const stockEl = card.querySelector('.items-count');
+                if (stockEl) {
+                    const total = stockByName[name] || 0;
+                    stockEl.textContent = `${total} item${total === 1 ? '' : 's'} in stock`;
+                }
+
+                // Store fairness key on the card for sorting later.
+                const f = l.fairness || {};
+                const colour = f.colour || 'grey';
+                card.dataset.fairnessOrder = FAIRNESS_SORT[f.key] ?? 3;
+                card.dataset.listingPrice = l.listing_price;
+                card.classList.add('fairness-' + colour);
+
+                // 2. Remove any previous fairness band (in case of re-render).
+                const existing = card.querySelector('.fairness-band');
+                if (existing) existing.remove();
+
+                // Build the fairness band HTML.
+                const pctLabel = (f.percentage_difference !== null
+                    && f.percentage_difference !== undefined)
+                    ? `${f.percentage_difference > 0 ? '+' : ''}${f.percentage_difference}% vs predicted`
+                    : '';
+                let retailBadgeHtml = '';
+                if (l.retail_badge) {
+                    const variant = l.retail_badge.variant === 'below'
+                        ? 'retail-badge-below' : 'retail-badge-above';
+                    retailBadgeHtml = `<span class="retail-badge ${variant}">${l.retail_badge.label}</span>`;
+                }
+                const condLabel = CONDITION_DISPLAY[l.condition] || l.condition;
+
+                const band = document.createElement('div');
+                band.className = 'fairness-band fairness-band-' + colour;
+                band.innerHTML = `
+                    <div class="fairness-band-label">
+                        <span class="fairness-dot"></span>
+                        <strong>${f.label || 'Fairness data unavailable'}</strong>
+                        <span class="fairness-info" tabindex="0"
+                              data-tooltip="${tooltip}">i</span>
+                    </div>
+                    <div class="fairness-band-meta">
+                        <span>${pctLabel}${pctLabel ? ' · ' : ''}${condLabel}</span>
+                        ${retailBadgeHtml}
+                    </div>
+                    <p class="fairness-explanation">${f.explanation || ''}</p>`;
+                card.appendChild(band);
+                } catch (_) { }
+            }
+
+            // 3. Re-sort cards: undervalued → fairly priced → overpriced.
+            const list = document.querySelector('#available-sellers .sellers-list');
+            if (list) {
+                const sorted = [...list.children].sort((a, b) => {
+                    const fa = Number(a.dataset.fairnessOrder ?? 3);
+                    const fb = Number(b.dataset.fairnessOrder ?? 3);
+                    if (fa !== fb) return fa - fb;
+                    return Number(a.dataset.listingPrice || 0) - Number(b.dataset.listingPrice || 0);
+                });
+                sorted.forEach(el => list.appendChild(el));
+            }
+
+            // 4. Summary line above the seller cards.
+            const s = data.summary || {};
+            const parts = [];
+            if (s.undervalued)   parts.push(`${s.undervalued} undervalued`);
+            if (s.fairly_priced) parts.push(`${s.fairly_priced} fairly priced`);
+            if (s.overpriced)    parts.push(`${s.overpriced} overpriced`);
+            const infoBar = document.querySelector('.sellers-info-bar');
+            if (infoBar && parts.length) {
+                infoBar.textContent = parts.join(', ');
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // Prediction explanation panel (trend paragraph + top factors +
+        // plain-English summary). Rendered beneath the price prediction
+        // card so users understand why the model predicted what it did.
+        // -----------------------------------------------------------------
+        const FEATURE_LABELS = {
+            sneaker_encoded:      'Sneaker model identity',
+            brand_encoded:        'Brand',
+            retail_price:         'Original retail price',
+            shoe_size_encoded:    'Shoe size',
+            days_since_release:   'Time since release',
+            sale_month:           'Month of sale',
+            sale_year:            'Year of sale',
+            buyer_region_encoded: 'Buyer region'
+        };
+
+        // Per-factor plain-English explanation used in the factor breakdown.
+        const FEATURE_EXPLANATIONS = {
+            sneaker_encoded:
+                'Which sneaker this is matters most. Some sneakers simply sell for a lot more than others, and the model has learned each one\'s usual price from past sales.',
+            brand_encoded:
+                'The brand makes a big difference. Some brands are more popular on the resale market than others, so the same kind of shoe can sell for very different amounts depending on the logo.',
+            retail_price:
+                'The original shop price the sneaker first sold for. More expensive shoes tend to resell for more too.',
+            shoe_size_encoded:
+                'The size of the shoe. Common adult sizes sell more often and sometimes for higher prices than very small or very large sizes.',
+            days_since_release:
+                'How old the sneaker is. Prices are usually highest just after a sneaker comes out, then slowly settle down unless it becomes popular again later.',
+            sale_month:
+                'The time of year. Some months see higher prices than others — for example, prices can rise around the holidays when more people are shopping.',
+            sale_year:
+                'The year the shoe is being sold in. The resale market has grown over time, so prices in more recent years are generally higher.',
+            buyer_region_encoded:
+                'Where the buyer is based. The same sneaker can sell for different amounts in different places because demand, shipping costs and local taste vary.'
+        };
+
+        // Features whose colour depends on direction of prediction vs avg.
+        const DIRECTIONAL_FEATURES = new Set([
+            'sneaker_encoded', 'brand_encoded', 'retail_price', 'days_since_release'
+        ]);
+
+        function ensureExplanationContainer() {
+            let panel = document.getElementById('predictionExplanation');
+            if (panel) return panel;
+            panel = document.createElement('section');
+            panel.id = 'predictionExplanation';
+            panel.className = 'prediction-explanation';
+            // Insert immediately after the prediction box so it sits directly
+            // beneath the predicted price + confidence range.
+            predBox.parentNode.insertBefore(panel, predBox.nextSibling);
+            return panel;
+        }
+
+        function renderExplanationPanel(data) {
+            const panel = ensureExplanationContainer();
+
+            // Graceful degrade when the API failed or the payload is partial.
+            if (!data
+                || typeof data.predicted_price !== 'number'
+                || typeof data.average_historical_price !== 'number'
+                || !data.trend_explanation
+                || !Array.isArray(data.top_three_features)) {
+                panel.innerHTML = `
+                    <div class="prediction-explanation-fallback">
+                        Explanation unavailable for this sneaker.
+                    </div>`;
+                return;
+            }
+
+            const predicted = Number(data.predicted_price);
+            const topFeatures = data.top_three_features;
+
+            // Derive the trend direction directly from the chart's own data
+            // so the label can never disagree with what the user sees.
+            // baseHistoryPrices is the exact array plotted in red on the
+            // 12-month chart above; its last value is the last red point
+            // that sits immediately before the dashed yellow prediction.
+            let ref, refType;
+            if (Array.isArray(baseHistoryPrices) && baseHistoryPrices.length) {
+                ref = Number(baseHistoryPrices[baseHistoryPrices.length - 1]);
+                refType = 'recent';
+            } else {
+                ref = Number(data.average_historical_price);
+                refType = 'average';
+            }
+
+            // Classify the move from the last red point to the yellow
+            // prediction using a +/-5% dead-band so tiny noise doesn't flip
+            // the label. This is the same direction the dashed chart line
+            // visually shows.
+            const pct = ref > 0 ? ((predicted - ref) / ref) * 100 : 0;
+            const absPct = Math.abs(pct).toFixed(1);
+            let trend;
+            if (pct > 5)       trend = 'rising';
+            else if (pct < -5) trend = 'declining';
+            else               trend = 'stable';
+
+            const refPhrase = refType === 'recent'
+                ? 'what this sneaker has most recently been selling for'
+                : 'what this sneaker has usually sold for in the past';
+            const refSuffix = refType === 'recent'
+                ? '(£' + ref.toFixed(2) + ' most recent monthly average)'
+                : '(£' + ref.toFixed(2) + ' on average)';
+
+            // Part 1 — trend paragraph.
+            let trendParagraph;
+            if (trend === 'rising') {
+                trendParagraph = `The predicted price of £${predicted.toFixed(2)} is about ${absPct}% higher than ${refPhrase} ${refSuffix}. That means it is currently in higher demand — more people want it, or fewer pairs are available to buy, so the price is going up.`;
+            } else if (trend === 'declining') {
+                trendParagraph = `The predicted price of £${predicted.toFixed(2)} is about ${absPct}% lower than ${refPhrase} ${refSuffix}. That means demand has slowed down — either more pairs have become available, or fewer people are trying to buy this model right now.`;
+            } else {
+                trendParagraph = `The predicted price of £${predicted.toFixed(2)} is close to ${refPhrase} ${refSuffix}. The price has stayed roughly the same, which means the number of buyers and the number of pairs available are in balance — no big spike or drop.`;
+            }
+
+            // Part 2 — factor breakdown with colour-coded chips.
+            const factorItems = topFeatures.map(f => {
+                const key = f.feature_name;
+                const label = FEATURE_LABELS[key] || key;
+                const explanation = FEATURE_EXPLANATIONS[key]
+                    || 'This feature contributed to the prediction.';
+                let colourClass;
+                if (DIRECTIONAL_FEATURES.has(key)) {
+                    colourClass = trend === 'declining' ? 'factor-amber' : 'factor-green';
+                } else {
+                    colourClass = 'factor-amber';
+                }
+                return `
+                    <li class="factor-item">
+                        <span class="factor-dot ${colourClass}" aria-hidden="true"></span>
+                        <div class="factor-body">
+                            <strong class="factor-label">${label}</strong>
+                            <p class="factor-explanation">${explanation}</p>
+                        </div>
+                    </li>`;
+            }).join('');
+
+            // Part 3 — plain-English summary combining trend + top factor.
+            const topKey = topFeatures[0]?.feature_name;
+            const topLabel = (FEATURE_LABELS[topKey] || 'its main details').toLowerCase();
+            let summary;
+            if (trend === 'rising') {
+                summary = `In short: this sneaker is expected to sell for more than usual, mainly because of its ${topLabel}.`;
+            } else if (trend === 'declining') {
+                summary = `In short: this sneaker is expected to sell for less than usual, mainly because of its ${topLabel}.`;
+            } else {
+                summary = `In short: this sneaker is expected to sell for about the usual price, mainly because of its ${topLabel}.`;
+            }
+
+            panel.innerHTML = `
+                <div class="prediction-explanation-header">
+                    <h3>Why this prediction?</h3>
+                    <span class="trend-pill trend-${trend}">${trend.charAt(0).toUpperCase() + trend.slice(1)}</span>
+                </div>
+                <p class="trend-paragraph">${trendParagraph}</p>
+
+                <h4 class="factors-heading">Key factors influencing this prediction</h4>
+                <ul class="factors-list">${factorItems}</ul>
+
+                <p class="prediction-summary"><strong>${summary}</strong></p>
+
+                <details class="prediction-disclaimer">
+                    <summary>How is this calculated?</summary>
+                    <p>This price is worked out by a computer program that has looked at thousands of real past sneaker sales and learned the patterns. It's a best guess based on what has happened before — not a guaranteed price. The actual selling price could be higher or lower.</p>
+                </details>
+            `;
         }
 
         // --- wire up interactive controls ---

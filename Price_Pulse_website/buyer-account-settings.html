@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Pulse – Buyer Account Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="seller-dashboard.css">
+    <link rel="stylesheet" href="account-settings.css">
+</head>
+<body>
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-brand" title="Back to Browse Sneakers">
+            <h1>Price<span class="brand-red">Pulse</span></h1>
+            <p>Buyer Dashboard</p>
+        </a>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" onclick="window.location.href='buyer-market-trends.html'">
+                <i class="bi bi-graph-up-arrow"></i> Market Trends
+            </button>
+            <button class="nav-item" onclick="window.location.href='buyer-orders.html'">
+                <i class="bi bi-bag-check"></i> My Orders
+            </button>
+            <button class="nav-item active">
+                <i class="bi bi-gear"></i> Account Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" id="buyer-logout-btn">
+                <i class="bi bi-box-arrow-left"></i> Log Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-search">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search sneakers, brands, or models...">
+            </div>
+            <div class="topbar-icons">
+                <div class="icon-btn"><i class="bi bi-bell"></i></div>
+                <div class="icon-btn">
+                    <i class="bi bi-chat-square-dots"></i>
+                </div>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="buyer-username">SneakerBuyer</div>
+                    <div class="user-verified">⭐ Member</div>
+                </div>
+                <div class="user-avatar" id="buyer-avatar">SB</div>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <div class="page-heading">
+                <h2>Account Settings</h2>
+                <p>Manage your buyer account and preferences</p>
+            </div>
+
+            <!-- Profile Information -->
+            <div class="settings-card">
+                <h3><i class="bi bi-person"></i> Profile Information</h3>
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label class="form-label"><i class="bi bi-person"></i> Full Name</label>
+                        <input class="form-input" type="text" value="SneakerBuyer">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label"><i class="bi bi-envelope"></i> Email Address</label>
+                        <input class="form-input" type="email" value="buyer@sneakerbuyer.com">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label"><i class="bi bi-telephone"></i> Phone Number</label>
+                        <input class="form-input" type="tel" value="+44 7700 900000">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label"><i class="bi bi-geo-alt"></i> Location</label>
+                        <input class="form-input" type="text" value="London, UK">
+                    </div>
+                    <div class="form-field full-col">
+                        <label class="form-label">Bio</label>
+                        <textarea class="form-textarea">Sneaker enthusiast and collector. Always on the hunt for rare drops and good deals.</textarea>
+                    </div>
+                </div>
+                <br>
+                <button class="settings-save-btn">Save Changes</button>
+            </div>
+
+            <!-- Shipping Address -->
+            <div class="settings-card">
+                <h3><i class="bi bi-truck"></i> Default Shipping Address</h3>
+                <div class="form-grid-2">
+                    <div class="form-field full-col">
+                        <label class="form-label"><i class="bi bi-house"></i> Street Address</label>
+                        <input class="form-input" type="text" value="123 Sneaker Lane">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">City</label>
+                        <input class="form-input" type="text" value="London">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Postcode</label>
+                        <input class="form-input" type="text" value="SW1A 1AA">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Country</label>
+                        <input class="form-input" type="text" value="United Kingdom">
+                    </div>
+                </div>
+                <br>
+                <button class="settings-save-btn">Save Address</button>
+            </div>
+
+            <!-- Security -->
+            <div class="settings-card">
+                <h3><i class="bi bi-lock"></i> Security</h3>
+                <div class="form-grid-2">
+                    <div class="form-field full-col">
+                        <label class="form-label"><i class="bi bi-lock"></i> Current Password</label>
+                        <input class="form-input" type="password" placeholder="Enter current password">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">New Password</label>
+                        <input class="form-input" type="password" placeholder="Enter new password">
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">Confirm Password</label>
+                        <input class="form-input" type="password" placeholder="Confirm new password">
+                    </div>
+                </div>
+                <br>
+                <button class="settings-save-btn">Update Password</button>
+            </div>
+
+            <!-- Notification Preferences -->
+            <div class="settings-card">
+                <h3><i class="bi bi-bell"></i> Notification Preferences</h3>
+
+                <div class="notif-item">
+                    <div class="notif-text">
+                        <div class="notif-title">Order Updates</div>
+                        <div class="notif-sub">Get notified about the status of your orders</div>
+                    </div>
+                    <input class="notif-checkbox" type="checkbox" checked>
+                </div>
+                <div class="notif-item">
+                    <div class="notif-text">
+                        <div class="notif-title">Price Drop Alerts</div>
+                        <div class="notif-sub">Alert when sneakers on your watchlist drop in price</div>
+                    </div>
+                    <input class="notif-checkbox" type="checkbox" checked>
+                </div>
+                <div class="notif-item">
+                    <div class="notif-text">
+                        <div class="notif-title">New Drop Announcements</div>
+                        <div class="notif-sub">Be first to know about new sneaker releases</div>
+                    </div>
+                    <input class="notif-checkbox" type="checkbox" checked>
+                </div>
+                <div class="notif-item">
+                    <div class="notif-text">
+                        <div class="notif-title">Weekly Market Digest</div>
+                        <div class="notif-sub">Receive weekly market trends and recommendations</div>
+                    </div>
+                    <input class="notif-checkbox" type="checkbox">
+                </div>
+            </div>
+
+            <!-- Buyer Status Banner -->
+            <div class="verified-banner">
+                <div class="verified-icon"><i class="bi bi-shield-check"></i></div>
+                <div>
+                    <div class="verified-title">Trusted Buyer Status</div>
+                    <div class="verified-sub">You're a trusted buyer with a clean purchase history. Keep shopping to unlock member perks!</div>
+                    <div class="verified-tags">
+                        <span class="verified-tag">42 Purchases</span>
+                        <span class="verified-tag">⭐ 5.0 Rating</span>
+                        <span class="verified-tag">100% Verified</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            document.getElementById('buyer-username').textContent = storedName;
+            document.getElementById('buyer-avatar').textContent = storedName.slice(0, 2).toUpperCase();
+            const nameInput = document.querySelector('input[type="text"]');
+            if (nameInput) nameInput.value = storedName;
+        }
+
+        document.getElementById('buyer-logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

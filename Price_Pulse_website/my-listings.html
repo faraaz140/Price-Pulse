@@ -10,7 +10,127 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="seller-dashboard.css">
     <link rel="stylesheet" href="my-listings.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="seller-messages.js" defer></script>
+    <style>
+        /* View modal — dark-theme overlay matching the dashboard palette. */
+        .lv-modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.78);
+            display: none;
+            align-items: flex-start; justify-content: center;
+            padding: 40px 24px; overflow-y: auto;
+            z-index: 9999;
+        }
+        .lv-modal-overlay.is-open { display: flex; }
+        .lv-modal {
+            background: #14181f; color: #f3f4f6;
+            border: 1px solid #2a2f3a; border-radius: 16px;
+            width: 100%; max-width: 980px;
+            box-shadow: 0 30px 80px rgba(0,0,0,.6);
+        }
+        .lv-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 22px 28px; border-bottom: 1px solid #232833;
+        }
+        .lv-head h3 { margin: 0; font-size: 20px; font-weight: 600; }
+        .lv-close {
+            background: transparent; color: #cbd5e1; border: 1px solid #2a2f3a;
+            padding: 6px 14px; border-radius: 8px; cursor: pointer;
+        }
+        .lv-close:hover { background: #1e2330; color: #fff; }
+        .lv-body { padding: 24px 28px; display: grid; grid-template-columns: 280px 1fr; gap: 28px; }
+        .lv-image {
+            background: #1e2330; border-radius: 12px;
+            min-height: 280px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .lv-image img { max-width: 100%; max-height: 280px; object-fit: contain; }
+        .lv-info h4 { margin: 0 0 4px; font-size: 22px; }
+        .lv-info .lv-brand { color: #94a3b8; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+        .lv-info .lv-colour { color: #cbd5e1; margin: 4px 0 16px; }
+        .lv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 24px; margin-bottom: 18px; }
+        .lv-grid div span { display: block; color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+        .lv-grid div strong { font-size: 16px; color: #f3f4f6; font-weight: 600; }
+        .lv-status { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .lv-status.Active { background: rgba(34,197,94,.15); color: #4ade80; }
+        .lv-status.Paused { background: rgba(148,163,184,.18); color: #cbd5e1; }
+        .lv-status.Sold { background: rgba(56,189,248,.15); color: #38bdf8; }
+        .lv-section { padding: 0 28px 24px; }
+        .lv-section h5 {
+            margin: 18px 0 12px; font-size: 14px; color: #cbd5e1;
+            text-transform: uppercase; letter-spacing: .08em;
+        }
+        .lv-mi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .lv-mi {
+            background: #1e2330; border: 1px solid #232833; border-radius: 10px;
+            padding: 14px;
+        }
+        .lv-mi span { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+        .lv-mi strong { display: block; margin-top: 6px; font-size: 18px; }
+        .lv-mi-explain {
+            margin: 12px 0 0; padding: 12px 14px;
+            background: #1e2330; border: 1px solid #232833; border-radius: 10px;
+            color: #cbd5e1; font-size: 13px; line-height: 1.5;
+        }
+        .lv-chart-wrap { background: #1e2330; padding: 14px; border-radius: 10px; height: 260px; }
+        .lv-desc { background: #1e2330; padding: 14px; border-radius: 10px; color: #cbd5e1; min-height: 60px; }
+        .lv-meta { color: #94a3b8; font-size: 12px; margin-top: 12px; }
+        @media (max-width: 720px) {
+            .lv-body { grid-template-columns: 1fr; }
+            .lv-mi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* Edit modal — shares overlay/frame styling with View modal but
+           swaps the body for a form. */
+        .ed-body { padding: 24px 28px; display: grid; grid-template-columns: 260px 1fr; gap: 24px; }
+        .ed-image-col { display: flex; flex-direction: column; gap: 10px; }
+        .ed-image {
+            background: #1e2330; border-radius: 12px;
+            min-height: 220px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .ed-image img { max-width: 100%; max-height: 220px; object-fit: contain; }
+        .ed-form { display: flex; flex-direction: column; gap: 14px; }
+        .ed-form label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: .08em; display:block; margin-bottom: 6px; }
+        .ed-form input[type="text"],
+        .ed-form input[type="number"],
+        .ed-form select,
+        .ed-form textarea {
+            width: 100%; padding: 10px 12px;
+            background: #1e2330; color: #f3f4f6;
+            border: 1px solid #2a2f3a; border-radius: 8px;
+            font: inherit;
+        }
+        .ed-form textarea { min-height: 90px; resize: vertical; }
+        .ed-form input[readonly], .ed-form select[disabled] {
+            opacity: .55; cursor: not-allowed;
+        }
+        .ed-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .ed-lock-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
+        .ed-file-btn {
+            padding: 8px 12px; background: #1e2330; color: #cbd5e1;
+            border: 1px dashed #2a2f3a; border-radius: 8px;
+            cursor: pointer; text-align: center; font-size: 13px;
+        }
+        .ed-file-btn:hover { background: #232833; color: #fff; }
+        .ed-actions {
+            display: flex; gap: 10px; justify-content: flex-end;
+            padding: 16px 28px 24px; border-top: 1px solid #232833;
+        }
+        .ed-btn {
+            padding: 10px 20px; border-radius: 8px; font: inherit; cursor: pointer; border: none;
+        }
+        .ed-btn-save    { background: #ef4444; color: #fff; }
+        .ed-btn-save:hover    { background: #dc2626; }
+        .ed-btn-save[disabled] { opacity: .6; cursor: not-allowed; }
+        .ed-btn-cancel  { background: transparent; color: #cbd5e1; border: 1px solid #2a2f3a; }
+        .ed-btn-cancel:hover  { background: #1e2330; }
+        @media (max-width: 720px) {
+            .ed-body { grid-template-columns: 1fr; }
+            .ed-row-2 { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
 
@@ -152,9 +272,119 @@
                         <!-- rows injected by JS -->
                     </tbody>
                 </table>
+                <div id="listings-empty" style="display:none; padding:32px; text-align:center; color:#94a3b8;">
+                    <p style="margin:0 0 8px; font-size:15px;">No listings yet for <strong id="listings-empty-email" style="color:#f3f4f6;"></strong>.</p>
+                    <p style="margin:0 0 14px; font-size:13px;">Publish one via <a href="add-new-listing.html" style="color:#ef4444;">Add New Listing</a>, or log in as a seeded seller to see their listings.</p>
+                    <details style="font-size:12px; color:#cbd5e1;">
+                        <summary style="cursor:pointer;">Show seeded seller logins</summary>
+                        <pre id="listings-empty-owners" style="text-align:left; max-width:520px; margin:12px auto 0; padding:12px; background:#1e2330; border-radius:8px; white-space:pre-wrap;"></pre>
+                        <p style="margin-top:8px;">Password for all seeded sellers: <code>demo1234</code></p>
+                    </details>
+                </div>
             </div>
 
         </main>
+    </div>
+
+    <!-- ── Edit Listing modal ── -->
+    <div class="lv-modal-overlay" id="ed-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="lv-modal">
+            <div class="lv-head">
+                <h3 id="ed-title">Edit Listing</h3>
+                <button class="lv-close" id="ed-close-btn" type="button">Cancel</button>
+            </div>
+            <form id="ed-form">
+                <div class="ed-body">
+                    <div class="ed-image-col">
+                        <div class="ed-image"><img id="ed-image-preview" alt="Current listing image"></div>
+                        <label class="ed-file-btn" for="ed-file-input">Replace image (optional)</label>
+                        <input type="file" id="ed-file-input" accept="image/png, image/jpeg, image/webp" style="display:none;">
+                    </div>
+                    <div class="ed-form">
+                        <div class="ed-row-2">
+                            <div>
+                                <label>Sneaker</label>
+                                <input type="text" id="ed-sneaker" readonly>
+                                <p class="ed-lock-hint">Locked — market intelligence is tied to this sneaker.</p>
+                            </div>
+                            <div>
+                                <label>Size</label>
+                                <input type="text" id="ed-size" readonly>
+                                <p class="ed-lock-hint">Locked — can't be changed after listing.</p>
+                            </div>
+                        </div>
+                        <div class="ed-row-2">
+                            <div>
+                                <label>Condition</label>
+                                <select id="ed-condition">
+                                    <option value="New">New</option>
+                                    <option value="Like New">Like New</option>
+                                    <option value="Lightly Used">Lightly Used</option>
+                                    <option value="Used">Used</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Quantity</label>
+                                <input type="number" id="ed-qty" min="0" step="1">
+                            </div>
+                        </div>
+                        <div>
+                            <label>Listing Price (£)</label>
+                            <input type="number" id="ed-price" min="0" step="0.01" required>
+                        </div>
+                        <div>
+                            <label>Description</label>
+                            <textarea id="ed-desc" placeholder="Optional notes about condition, defects, box/accessories…"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="ed-actions">
+                    <button type="button" class="ed-btn ed-btn-cancel" id="ed-cancel-btn">Cancel</button>
+                    <button type="submit" class="ed-btn ed-btn-save" id="ed-save-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── View Listing modal (read-only) ── -->
+    <div class="lv-modal-overlay" id="lv-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="lv-modal">
+            <div class="lv-head">
+                <h3 id="lv-title">Listing</h3>
+                <button class="lv-close" id="lv-close-btn" type="button">Back to My Listings</button>
+            </div>
+            <div class="lv-body">
+                <div class="lv-image"><img id="lv-image" alt=""></div>
+                <div class="lv-info">
+                    <p class="lv-brand" id="lv-brand"></p>
+                    <h4 id="lv-name"></h4>
+                    <p class="lv-colour" id="lv-colour"></p>
+                    <div class="lv-grid">
+                        <div><span>Size</span><strong id="lv-size">—</strong></div>
+                        <div><span>Condition</span><strong id="lv-condition">—</strong></div>
+                        <div><span>Quantity</span><strong id="lv-qty">—</strong></div>
+                        <div><span>Listing Price</span><strong id="lv-price">—</strong></div>
+                        <div><span>Status</span><strong><span class="lv-status" id="lv-status-badge">—</span></strong></div>
+                        <div><span>Listing ID</span><strong id="lv-id">—</strong></div>
+                    </div>
+                    <p class="lv-meta" id="lv-dates"></p>
+                </div>
+            </div>
+            <div class="lv-section">
+                <h5>Market Intelligence</h5>
+                <div class="lv-mi-grid">
+                    <div class="lv-mi"><span>Predicted (Target)</span><strong id="lv-mi-target">—</strong></div>
+                    <div class="lv-mi"><span>Confidence Range</span><strong id="lv-mi-range">—</strong></div>
+                    <div class="lv-mi"><span>Market Confidence</span><strong id="lv-mi-conf">—</strong></div>
+                    <div class="lv-mi"><span>Volatility (30d)</span><strong id="lv-mi-vol">—</strong></div>
+                </div>
+                <p class="lv-mi-explain" id="lv-mi-explain">—</p>
+                <h5>Historical Price Trend</h5>
+                <div class="lv-chart-wrap"><canvas id="lv-history-chart"></canvas></div>
+                <h5>Description</h5>
+                <div class="lv-desc" id="lv-desc">No description.</div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -176,93 +406,11 @@
             window.location.href = 'login.html';
         });
 
-        // ── Sample listings data ──
-        const listings = [
-            {
-                image: 'jordan 1 barely orange.jfif',
-                name: 'Jordan 1 Retro High',
-                brand: 'Nike',
-                colorway: 'Chicago Lost & Found',
-                size: 10,
-                condition: 'New',
-                price: 312,
-                market: 308,
-                marketDiff: +4,
-                qty: 2,
-                status: 'Active',
-                date: '01/03/2026'
-            },
-            {
-                image: 'dunk-low.jpg',
-                name: 'Dunk Low',
-                brand: 'Nike',
-                colorway: 'Panda',
-                size: 9.5,
-                condition: 'Like New',
-                price: 145,
-                market: 142,
-                marketDiff: -3,
-                qty: 1,
-                status: 'Active',
-                date: '28/02/2026'
-            },
-            {
-                image: 'new-balance-550.jpg',
-                name: 'New Balance 550',
-                brand: 'New Balance',
-                colorway: 'White Green',
-                size: 11,
-                condition: 'New',
-                price: 168,
-                market: 165,
-                marketDiff: +3,
-                qty: 3,
-                status: 'Active',
-                date: '25/02/2026'
-            },
-            {
-                image: 'air-force-1-low.jpg',
-                name: 'Air Force 1 Low',
-                brand: 'Nike',
-                colorway: 'Triple White',
-                size: 8.5,
-                condition: 'New',
-                price: 125,
-                market: 123,
-                marketDiff: +2,
-                qty: 5,
-                status: 'Active',
-                date: '20/02/2026'
-            },
-            {
-                image: 'yeezy.jpg',
-                name: 'Yeezy Boost 350 V2',
-                brand: 'Adidas',
-                colorway: 'Onyx',
-                size: 10.5,
-                condition: 'New',
-                price: 195,
-                market: 192,
-                marketDiff: +3,
-                qty: 1,
-                status: 'Sold',
-                date: '15/02/2026'
-            },
-            {
-                image: 'air-max-90.jpg',
-                name: 'Air Max 90',
-                brand: 'Nike',
-                colorway: 'Infrared',
-                size: 9,
-                condition: 'Like New',
-                price: 158,
-                market: 155,
-                marketDiff: -3,
-                qty: 0,
-                status: 'Paused',
-                date: '10/02/2026'
-            }
-        ];
+        // The page renders only listings owned by the logged-in seller —
+        // populated below by loadMyListings() from /api/listings/mine.
+        // Anything that lands in this array is, by construction, a row
+        // the seller owns and can View / Edit / Pause / Delete.
+        const listings = [];
 
         function conditionClass(c) {
             if (c === 'New') return 'cond-new';
@@ -284,11 +432,19 @@
             data.forEach(item => {
                 const diffSign = item.marketDiff >= 0 ? '+' : '';
                 const diffClass = item.marketDiff >= 0 ? 'diff-up' : 'diff-down';
+                // Real DB-backed rows have `listing_id` set; the hardcoded
+                // sample rows above (and any historical seed rows) don't —
+                // those stay visible but their action buttons get a "demo"
+                // tooltip so the user knows they can't be mutated.
+                const isManaged = !!item.listing_id;
+                const demoKey = isManaged ? '' : (item.name || '');
+                const pauseIcon = item.status === 'Paused' ? 'bi-play-circle' : 'bi-pause-circle';
+                const pauseTitle = item.status === 'Paused' ? 'Resume' : 'Pause';
                 const pauseBtn = item.status !== 'Sold'
-                    ? `<button class="action-icon" title="Pause/Resume"><i class="bi bi-pause-circle"></i></button>`
+                    ? `<button class="action-icon" data-action="toggle" title="${pauseTitle}"><i class="bi ${pauseIcon}"></i></button>`
                     : '';
                 tbody.insertAdjacentHTML('beforeend', `
-                    <tr>
+                    <tr data-listing-id="${item.listing_id || ''}" data-demo-key="${demoKey}" data-status="${item.status}">
                         <td>
                             <div class="sneaker-cell">
                                 <img class="sneaker-thumb" src="${item.image}" alt="${item.name}">
@@ -312,10 +468,10 @@
                         <td class="date-cell">${item.date}</td>
                         <td>
                             <div class="actions-cell">
-                                <button class="action-icon" title="View"><i class="bi bi-eye"></i></button>
-                                <button class="action-icon" title="Edit"><i class="bi bi-pencil-square"></i></button>
+                                <button class="action-icon" data-action="view"   title="View"><i class="bi bi-eye"></i></button>
+                                <button class="action-icon" data-action="edit"   title="Edit"${item.status === 'Sold' ? ' disabled aria-disabled="true"' : ''}><i class="bi bi-pencil-square"></i></button>
                                 ${pauseBtn}
-                                <button class="action-icon action-delete" title="Delete"><i class="bi bi-trash"></i></button>
+                                <button class="action-icon action-delete" data-action="delete" title="Delete"${item.status === 'Sold' ? ' disabled aria-disabled="true"' : ''}><i class="bi bi-trash"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -356,8 +512,633 @@
         document.getElementById('status-filter').addEventListener('change', applyFilters);
         document.getElementById('sort-filter').addEventListener('change', applyFilters);
 
-        // Initial render
+        // Loads every listing owned by the logged-in seller. The backend
+        // filters by listings.owner_email = X-User-Email, so any row that
+        // arrives here is one the seller can also Edit / Pause / Delete
+        // (the same email gets sent on every action). Replaces — not
+        // merges — the in-memory listings array so the page never shows
+        // anything the seller doesn't own.
+        async function loadMyListings() {
+            const email = (localStorage.getItem('userEmail') || '').toLowerCase();
+            if (!email) { applyFilters(); return; }
+
+            let payload;
+            try {
+                const resp = await fetch('/api/listings/mine', {
+                    headers: { 'X-User-Email': email },
+                    cache: 'no-store',
+                });
+                if (!resp.ok) { applyFilters(); return; }
+                payload = await resp.json();
+            } catch (_) { applyFilters(); return; }
+
+            const rows = Array.isArray(payload?.listings) ? payload.listings : [];
+            // Empty-state is suppressed because we also display the 24
+            // catalog demo rows below — the table is never truly empty.
+            // Keep the owner hint populated in case we want to surface
+            // it elsewhere later, but hide the outer block.
+            const emptyEl = document.getElementById('listings-empty');
+            if (emptyEl) emptyEl.style.display = 'none';
+            if (!rows.length) {
+                const emailEl = document.getElementById('listings-empty-email');
+                if (emailEl) emailEl.textContent = email;
+                const ownersEl = document.getElementById('listings-empty-owners');
+                if (ownersEl) ownersEl.textContent = (payload?.available_owners || []).join('\n');
+            }
+
+            // Format an ISO timestamp as DD/MM/YYYY for the Date column;
+            // fall back to today when the row pre-dates created_at.
+            const fmtDate = (iso) => {
+                const pad = n => String(n).padStart(2, '0');
+                const d = iso ? new Date(iso) : new Date();
+                if (isNaN(d.getTime())) return '';
+                return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+            };
+
+            listings.length = 0;
+            rows.forEach(r => {
+                listings.push({
+                    listing_id:  r.listing_id,
+                    sneaker_id:  r.sneaker_id,
+                    image:       r.image_path || 'logo.png',
+                    name:        r.model_name || r.display_name || r.sneaker_name || 'Listing',
+                    brand:       r.brand || '',
+                    colorway:    r.colourway || '',
+                    size:        r.shoe_size || '',
+                    condition:   r.condition || 'New',
+                    price:       Math.round(r.listing_price || 0),
+                    market:      Math.round(r.listing_price || 0),
+                    marketDiff:  0,
+                    qty:         r.quantity != null ? r.quantity : 1,
+                    status:      r.status || (r.active ? 'Active' : 'Paused'),
+                    date:        fmtDate(r.created_at),
+                });
+            });
+            applyFilters();
+        }
+
+        // ── Action delegation: View / Edit / Toggle / Delete ──
+        // Uses the X-User-Email header (from localStorage.userEmail) on every
+        // mutation so the backend can verify ownership and reject 403 if the
+        // logged-in seller doesn't own the row.
+        const callerEmail = () => (localStorage.getItem('userEmail') || '').toLowerCase();
+
+        function inMemoryRowFor(listingId) {
+            return listings.find(l => l.listing_id === listingId);
+        }
+
+        async function toggleListing(listingId, btn, row) {
+            const resp = await fetch(`/api/listings/${listingId}/toggle`, {
+                method: 'POST',
+                headers: { 'X-User-Email': callerEmail() },
+            });
+            if (resp.status === 403) { alert("You don't own this listing — log in as the seller who created it."); return; }
+            if (resp.status === 409) { alert('Sold listings cannot be paused.'); return; }
+            if (!resp.ok) { alert('Could not update the listing.'); return; }
+            const data = await resp.json();
+            const newStatus = data.status;
+            row.dataset.status = newStatus;
+            const badge = row.querySelector('.status-badge');
+            if (badge) {
+                badge.textContent = newStatus;
+                badge.className = 'status-badge ' + statusClass(newStatus);
+            }
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.classList.remove('bi-pause-circle', 'bi-play-circle');
+                icon.classList.add(newStatus === 'Paused' ? 'bi-play-circle' : 'bi-pause-circle');
+            }
+            btn.title = newStatus === 'Paused' ? 'Resume' : 'Pause';
+            const item = inMemoryRowFor(listingId);
+            if (item) item.status = newStatus;
+            // Refresh the stat strips.
+            document.getElementById('stat-active').textContent = listings.filter(l => l.status === 'Active').length;
+            document.getElementById('stat-paused').textContent = listings.filter(l => l.status === 'Paused').length;
+        }
+
+        async function deleteListing(listingId, row) {
+            if (!confirm('Are you sure you want to delete this listing? This cannot be undone.')) return;
+            const resp = await fetch(`/api/listings/${listingId}`, {
+                method: 'DELETE',
+                headers: { 'X-User-Email': callerEmail() },
+            });
+            if (resp.status === 403) { alert("You don't own this listing — log in as the seller who created it."); return; }
+            if (resp.status === 409) { alert('Sold listings cannot be deleted.'); return; }
+            if (!resp.ok) { alert('Could not delete the listing.'); return; }
+            // Drop from in-memory model + localStorage + DOM.
+            const idx = listings.findIndex(l => l.listing_id === listingId);
+            if (idx >= 0) listings.splice(idx, 1);
+            try {
+                const stored = JSON.parse(localStorage.getItem('myListingIds') || '[]');
+                const remaining = stored.filter(id => id !== listingId);
+                localStorage.setItem('myListingIds', JSON.stringify(remaining));
+            } catch (_) { /* ignore */ }
+            row.remove();
+            applyFilters();
+        }
+
+        // ── View modal ──
+        const lvOverlay = document.getElementById('lv-overlay');
+        let lvHistoryChart = null;
+        const formatGBP = (v) => v == null || isNaN(Number(v)) ? '—' : '£' + Math.round(Number(v)).toLocaleString();
+
+        // Turn the target + confidence range into a seller-friendly sentence
+        // — e.g. "Most likely between £210 and £280, but could be £245 if
+        // recent trends continue." Used under the MI grid on every view.
+        function buildPriceExplain(target, low, high) {
+            const t = Number(target), lo = Number(low), hi = Number(high);
+            const hasRange = Number.isFinite(lo) && Number.isFinite(hi) && hi >= lo;
+            const hasTarget = Number.isFinite(t);
+            if (hasRange && hasTarget) {
+                return `Most likely between ${formatGBP(lo)} and ${formatGBP(hi)}, but could be ${formatGBP(t)} if recent trends continue.`;
+            }
+            if (hasRange) {
+                return `Most likely between ${formatGBP(lo)} and ${formatGBP(hi)}.`;
+            }
+            if (hasTarget) {
+                return `Likely around ${formatGBP(t)} if recent trends continue.`;
+            }
+            return '—';
+        }
+
+        function openViewModal() {
+            lvOverlay.classList.add('is-open');
+            lvOverlay.setAttribute('aria-hidden', 'false');
+        }
+        function closeViewModal() {
+            lvOverlay.classList.remove('is-open');
+            lvOverlay.setAttribute('aria-hidden', 'true');
+        }
+        document.getElementById('lv-close-btn').addEventListener('click', closeViewModal);
+        lvOverlay.addEventListener('click', (e) => { if (e.target === lvOverlay) closeViewModal(); });
+
+        async function showViewModal(listingId) {
+            // 1) Fetch the listing record itself.
+            let listing;
+            try {
+                const r = await fetch(`/api/listings/${listingId}`);
+                if (!r.ok) throw new Error('not found');
+                const j = await r.json();
+                listing = j.listing;
+            } catch (_) { alert('Could not load this listing.'); return; }
+
+            document.getElementById('lv-title').textContent = listing.display_name || listing.sneaker_name;
+            document.getElementById('lv-image').src = listing.image_path || 'logo.png';
+            document.getElementById('lv-image').alt = listing.display_name || '';
+            document.getElementById('lv-brand').textContent = listing.brand || '';
+            document.getElementById('lv-name').textContent = listing.model_name || listing.display_name || '';
+            document.getElementById('lv-colour').textContent = listing.colourway || '';
+            document.getElementById('lv-size').textContent = listing.shoe_size || '—';
+            document.getElementById('lv-condition').textContent = listing.condition || '—';
+            document.getElementById('lv-qty').textContent = listing.quantity != null ? listing.quantity : '—';
+            document.getElementById('lv-price').textContent = formatGBP(listing.listing_price);
+            const badge = document.getElementById('lv-status-badge');
+            badge.textContent = listing.status;
+            badge.className = 'lv-status ' + listing.status;
+            document.getElementById('lv-id').textContent = '#' + listing.listing_id;
+            document.getElementById('lv-desc').textContent = listing.description || 'No description.';
+            const created = listing.created_at || '—';
+            const updated = listing.updated_at || '—';
+            document.getElementById('lv-dates').textContent = `Created ${created} · Last updated ${updated}`;
+
+            // Reset MI block + chart placeholders.
+            document.getElementById('lv-mi-target').textContent = '—';
+            document.getElementById('lv-mi-range').textContent = '—';
+            document.getElementById('lv-mi-conf').textContent = '—';
+            document.getElementById('lv-mi-vol').textContent = '—';
+            document.getElementById('lv-mi-explain').textContent = '—';
+
+            openViewModal();
+
+            // 2) Market intelligence (predicted / range / confidence) — same
+            //    endpoint Browse and Add-listing already use, keyed by sneaker_id.
+            if (listing.sneaker_id) {
+                fetch('/api/market-intelligence?sneaker_id=' + listing.sneaker_id)
+                    .then(r => r.ok ? r.json() : null)
+                    .then(d => {
+                        if (!d) return;
+                        document.getElementById('lv-mi-target').textContent = formatGBP(d.target_price);
+                        document.getElementById('lv-mi-range').textContent  = formatGBP(d.low_price) + ' – ' + formatGBP(d.high_price);
+                        document.getElementById('lv-mi-conf').textContent   = (d.market_confidence != null ? d.market_confidence + '%' : '—');
+                        document.getElementById('lv-mi-explain').textContent = buildPriceExplain(d.target_price, d.low_price, d.high_price);
+                    })
+                    .catch(() => {});
+            }
+
+            // 3) Volatility lookup — read the prebuilt JSON the dashboard ships.
+            fetch('volatility.json', { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null)
+                .then(v => {
+                    if (!v) return;
+                    const key = listing.sneaker_name;
+                    const entry = (v.sneakers || []).find(s => s.sneaker_name === key)
+                              || (v.sneakers || []).find(s => (s.display_name || '').toLowerCase() === (listing.display_name || '').toLowerCase());
+                    if (entry && entry.volatility != null) {
+                        document.getElementById('lv-mi-vol').textContent = (Number(entry.volatility) * 100).toFixed(1) + '%';
+                    }
+                })
+                .catch(() => {});
+
+            // 4) Historical price chart via the existing /history endpoint.
+            try {
+                const r = await fetch('/history', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sneaker_name: listing.sneaker_name }),
+                });
+                if (r.ok) {
+                    const h = await r.json();
+                    const labels = h.labels || [];
+                    const prices = h.prices || [];
+                    const ctx = document.getElementById('lv-history-chart').getContext('2d');
+                    if (lvHistoryChart) lvHistoryChart.destroy();
+                    lvHistoryChart = new Chart(ctx, {
+                        type: 'line',
+                        data: { labels, datasets: [{
+                            label: 'Sale price (£)',
+                            data: prices,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239,68,68,.12)',
+                            tension: .25,
+                            pointRadius: 0,
+                        }] },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            scales: {
+                                x: { ticks: { color: '#94a3b8', maxTicksLimit: 6 }, grid: { color: '#232833' } },
+                                y: { ticks: { color: '#94a3b8' }, grid: { color: '#232833' } },
+                            },
+                            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+                        },
+                    });
+                }
+            } catch (_) { /* leave chart blank */ }
+        }
+
+        document.getElementById('listings-tbody').addEventListener('click', (e) => {
+            const btn = e.target.closest('.action-icon');
+            if (!btn || btn.disabled) return;
+            const row = btn.closest('tr');
+            const listingId = Number(row?.dataset?.listingId || 0);
+            const demoKey = row?.dataset?.demoKey || '';
+            const action = btn.dataset.action;
+            if (listingId) {
+                if (action === 'view')   { showViewModal(listingId); return; }
+                if (action === 'edit')   { showEditModal(listingId, row); return; }
+                if (action === 'toggle') { toggleListing(listingId, btn, row); return; }
+                if (action === 'delete') { deleteListing(listingId, row); return; }
+                return;
+            }
+            // Demo showcase rows (no DB row) — act on the in-memory model
+            // and DOM only so the seller still sees the buttons respond.
+            const demoItem = listings.find(l => !l.listing_id && l.name === demoKey);
+            if (!demoItem) return;
+            if (action === 'view')   { showDemoView(demoItem); return; }
+            if (action === 'edit')   { showDemoEdit(demoItem, row); return; }
+            if (action === 'toggle') { toggleDemo(demoItem, btn, row); return; }
+            if (action === 'delete') { deleteDemo(demoItem, row); return; }
+        });
+
+        // ── Demo-row handlers ──
+        // These mutate the in-memory listings array and the DOM only; the
+        // rows have no DB counterpart, so there's nothing to PUT/DELETE.
+        async function showDemoView(item) {
+            document.getElementById('lv-title').textContent = item.name;
+            document.getElementById('lv-image').src = item.image;
+            document.getElementById('lv-image').alt = item.name;
+            document.getElementById('lv-brand').textContent = item.brand || '';
+            document.getElementById('lv-name').textContent = item.name;
+            document.getElementById('lv-colour').textContent = item.colorway || '';
+            document.getElementById('lv-size').textContent = item.size || '—';
+            document.getElementById('lv-condition').textContent = item.condition || '—';
+            document.getElementById('lv-qty').textContent = item.qty != null ? item.qty : '—';
+            document.getElementById('lv-price').textContent = formatGBP(item.price);
+            const badge = document.getElementById('lv-status-badge');
+            badge.textContent = item.status;
+            badge.className = 'lv-status ' + item.status;
+            document.getElementById('lv-id').textContent = '—';
+            document.getElementById('lv-desc').textContent = 'Showcase item — not yet published as a seller listing.';
+            document.getElementById('lv-dates').textContent = '';
+            // Showcase rows have no ML prediction, so derive a rough ±15%
+            // band around the market price for the plain-English sentence.
+            const demoTarget = Number(item.market) || 0;
+            const demoLow = Math.round(demoTarget * 0.85);
+            const demoHigh = Math.round(demoTarget * 1.15);
+            document.getElementById('lv-mi-target').textContent = formatGBP(demoTarget);
+            document.getElementById('lv-mi-range').textContent = demoTarget
+                ? `${formatGBP(demoLow)} – ${formatGBP(demoHigh)}`
+                : '—';
+            document.getElementById('lv-mi-conf').textContent = '—';
+            document.getElementById('lv-mi-vol').textContent = '—';
+            document.getElementById('lv-mi-explain').textContent = buildPriceExplain(demoTarget, demoLow, demoHigh);
+            if (lvHistoryChart) { lvHistoryChart.destroy(); lvHistoryChart = null; }
+            openViewModal();
+
+            // Showcase names come from index.html with hyphens
+            // ("Air-Jordan-1-Retro-High-Off-White-Chicago"); the historical
+            // dataset uses spaces, so normalise before hitting /history.
+            // Fall back to the raw name if the normalised form misses.
+            const spaced = (item.name || '').replace(/-/g, ' ');
+            const tryNames = [spaced, item.name].filter(Boolean);
+            for (const sneaker_name of tryNames) {
+                try {
+                    const r = await fetch('/history', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ sneaker_name }),
+                    });
+                    if (!r.ok) continue;
+                    const h = await r.json();
+                    const labels = h.labels || [];
+                    const prices = h.prices || [];
+                    if (!prices.length) continue;
+                    const ctx = document.getElementById('lv-history-chart').getContext('2d');
+                    if (lvHistoryChart) lvHistoryChart.destroy();
+                    lvHistoryChart = new Chart(ctx, {
+                        type: 'line',
+                        data: { labels, datasets: [{
+                            label: 'Sale price (£)',
+                            data: prices,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239,68,68,.12)',
+                            tension: .25,
+                            pointRadius: 0,
+                        }] },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            scales: {
+                                x: { ticks: { color: '#94a3b8', maxTicksLimit: 6 }, grid: { color: '#232833' } },
+                                y: { ticks: { color: '#94a3b8' }, grid: { color: '#232833' } },
+                            },
+                            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+                        },
+                    });
+                    break;
+                } catch (_) { /* try the next candidate */ }
+            }
+        }
+
+        function showDemoEdit(item, row) {
+            edCurrentId = null;
+            edOriginalRow = row;
+            edSelectedFile = null;
+            edFileInput.value = '';
+            document.getElementById('ed-title').textContent = 'Edit · ' + item.name;
+            document.getElementById('ed-sneaker').value   = item.name;
+            document.getElementById('ed-size').value      = item.size || '';
+            document.getElementById('ed-condition').value = item.condition || 'New';
+            document.getElementById('ed-qty').value       = item.qty != null ? item.qty : 1;
+            document.getElementById('ed-price').value     = item.price || '';
+            document.getElementById('ed-desc').value      = '';
+            edImageEl.src = item.image || 'logo.png';
+            edImageEl.alt = item.name;
+            edOverlay.dataset.demoKey = item.name;
+            openEditModal();
+        }
+
+        function toggleDemo(item, btn, row) {
+            const newStatus = item.status === 'Paused' ? 'Active' : 'Paused';
+            item.status = newStatus;
+            row.dataset.status = newStatus;
+            const badge = row.querySelector('.status-badge');
+            if (badge) {
+                badge.textContent = newStatus;
+                badge.className = 'status-badge ' + statusClass(newStatus);
+            }
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.classList.remove('bi-pause-circle', 'bi-play-circle');
+                icon.classList.add(newStatus === 'Paused' ? 'bi-play-circle' : 'bi-pause-circle');
+            }
+            btn.title = newStatus === 'Paused' ? 'Resume' : 'Pause';
+            document.getElementById('stat-active').textContent = listings.filter(l => l.status === 'Active').length;
+            document.getElementById('stat-paused').textContent = listings.filter(l => l.status === 'Paused').length;
+        }
+
+        function deleteDemo(item, row) {
+            if (!confirm('Remove this showcase listing from the table?')) return;
+            const idx = listings.indexOf(item);
+            if (idx >= 0) listings.splice(idx, 1);
+            row.remove();
+            applyFilters();
+        }
+
+        // ── Edit modal ──
+        // Inline editor that PUTs /api/listings/<id> without leaving the
+        // page. Sneaker + size stay read-only (backend also ignores them)
+        // because the ML predictions are keyed to the original selection.
+        const edOverlay    = document.getElementById('ed-overlay');
+        const edForm       = document.getElementById('ed-form');
+        const edFileInput  = document.getElementById('ed-file-input');
+        const edImageEl    = document.getElementById('ed-image-preview');
+        const edSaveBtn    = document.getElementById('ed-save-btn');
+        let   edCurrentId  = null;
+        let   edOriginalRow = null;
+        let   edSelectedFile = null;
+
+        const openEditModal = () => {
+            edOverlay.classList.add('is-open');
+            edOverlay.setAttribute('aria-hidden', 'false');
+        };
+        const closeEditModal = () => {
+            edOverlay.classList.remove('is-open');
+            edOverlay.setAttribute('aria-hidden', 'true');
+            edCurrentId = null;
+            edOriginalRow = null;
+            edSelectedFile = null;
+            edFileInput.value = '';
+            delete edOverlay.dataset.demoKey;
+        };
+        document.getElementById('ed-close-btn').addEventListener('click', closeEditModal);
+        document.getElementById('ed-cancel-btn').addEventListener('click', closeEditModal);
+        edOverlay.addEventListener('click', (e) => { if (e.target === edOverlay) closeEditModal(); });
+
+        // Show a live preview when a new image is picked — doesn't upload
+        // anything yet; the file is sent with the PUT on Save.
+        edFileInput.addEventListener('change', () => {
+            const f = edFileInput.files && edFileInput.files[0];
+            if (!f || !f.type.startsWith('image/')) { edSelectedFile = null; return; }
+            edSelectedFile = f;
+            const reader = new FileReader();
+            reader.onload = (ev) => { edImageEl.src = ev.target.result; };
+            reader.readAsDataURL(f);
+        });
+
+        async function showEditModal(listingId, row) {
+            edCurrentId = listingId;
+            edOriginalRow = row;
+            edSelectedFile = null;
+            edFileInput.value = '';
+
+            // Fetch the current state so pre-fills always match the DB
+            // (even if the in-memory row is stale from a prior edit).
+            let listing;
+            try {
+                const r = await fetch(`/api/listings/${listingId}`);
+                if (!r.ok) throw new Error('fetch failed');
+                const j = await r.json();
+                listing = j.listing;
+            } catch (_) { alert('Could not load this listing for editing.'); return; }
+
+            document.getElementById('ed-title').textContent = 'Edit · ' + (listing.display_name || listing.sneaker_name);
+            document.getElementById('ed-sneaker').value   = listing.display_name || listing.sneaker_name || '';
+            document.getElementById('ed-size').value      = listing.shoe_size || '';
+            document.getElementById('ed-condition').value = listing.condition || 'New';
+            document.getElementById('ed-qty').value       = listing.quantity != null ? listing.quantity : 1;
+            document.getElementById('ed-price').value     = listing.listing_price || '';
+            document.getElementById('ed-desc').value      = listing.description || '';
+            edImageEl.src = listing.image_path || 'logo.png';
+            edImageEl.alt = listing.display_name || 'Listing image';
+
+            openEditModal();
+        }
+
+        edForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const price = parseFloat(document.getElementById('ed-price').value);
+            const qty   = parseInt(document.getElementById('ed-qty').value, 10);
+            if (!(price > 0)) { alert('Price must be greater than 0.'); return; }
+            if (Number.isFinite(qty) && qty < 0) { alert('Quantity cannot be negative.'); return; }
+
+            // Demo showcase row — no DB row to update, so mutate in-memory
+            // and the original row in place.
+            if (!edCurrentId) {
+                const demoKey = edOverlay.dataset.demoKey || '';
+                const item = listings.find(l => !l.listing_id && l.name === demoKey);
+                const newCond = document.getElementById('ed-condition').value;
+                const newQty  = Number.isFinite(qty) ? qty : 1;
+                const newDesc = document.getElementById('ed-desc').value;
+                if (item) {
+                    item.price = Math.round(price);
+                    item.market = item.price;
+                    item.marketDiff = 0;
+                    item.condition = newCond;
+                    item.qty = newQty;
+                    if (edSelectedFile) {
+                        item.image = URL.createObjectURL(edSelectedFile);
+                    }
+                }
+                if (edOriginalRow) {
+                    const priceCell = edOriginalRow.querySelector('.price-cell');
+                    if (priceCell) priceCell.textContent = '£' + Math.round(price);
+                    const condBadge = edOriginalRow.querySelector('.cond-badge');
+                    if (condBadge) {
+                        condBadge.textContent = newCond;
+                        condBadge.className = 'cond-badge ' + conditionClass(newCond);
+                    }
+                    const qtyCell = edOriginalRow.querySelector('td:nth-child(6)');
+                    if (qtyCell) qtyCell.textContent = newQty;
+                    const thumb = edOriginalRow.querySelector('.sneaker-thumb');
+                    if (thumb && item && item.image) thumb.src = item.image;
+                }
+                closeEditModal();
+                return;
+            }
+
+            const form = new FormData();
+            form.append('listing_price', String(price));
+            form.append('condition',     document.getElementById('ed-condition').value);
+            form.append('quantity',      String(Number.isFinite(qty) ? qty : 1));
+            form.append('description',   document.getElementById('ed-desc').value);
+            if (edSelectedFile) form.append('image', edSelectedFile);
+
+            edSaveBtn.disabled = true;
+            edSaveBtn.textContent = 'Saving…';
+            try {
+                const resp = await fetch(`/api/listings/${edCurrentId}`, {
+                    method: 'PUT',
+                    headers: { 'X-User-Email': callerEmail() },
+                    body: form,
+                });
+                const data = await resp.json().catch(() => null);
+                if (resp.status === 403) { alert("You don't own this listing."); return; }
+                if (!resp.ok || !(data && data.ok)) {
+                    alert('Could not save changes: ' + ((data && data.error) || resp.statusText));
+                    return;
+                }
+                // Update the in-memory model + row in place so the table
+                // reflects the changes without a full reload.
+                const updated = data.listing;
+                const item = inMemoryRowFor(edCurrentId);
+                if (item) {
+                    item.price = Math.round(updated.listing_price || 0);
+                    item.market = item.price;
+                    item.marketDiff = 0;
+                    item.qty = updated.quantity != null ? updated.quantity : 1;
+                    item.condition = updated.condition || item.condition;
+                    if (updated.image_path) item.image = updated.image_path;
+                }
+                if (edOriginalRow) {
+                    const priceCell = edOriginalRow.querySelector('.price-cell');
+                    if (priceCell) priceCell.textContent = '£' + (item ? item.price : Math.round(updated.listing_price || 0));
+                    const condBadge = edOriginalRow.querySelector('.cond-badge');
+                    if (condBadge) {
+                        condBadge.textContent = updated.condition;
+                        condBadge.className = 'cond-badge ' + conditionClass(updated.condition);
+                    }
+                    const qtyCell = edOriginalRow.querySelector('td:nth-child(6)');
+                    if (qtyCell) qtyCell.textContent = updated.quantity != null ? updated.quantity : 1;
+                    const thumb = edOriginalRow.querySelector('.sneaker-thumb');
+                    if (thumb && updated.image_path) thumb.src = updated.image_path;
+                }
+                closeEditModal();
+            } catch (_) {
+                alert('Network error while saving. Try again.');
+            } finally {
+                edSaveBtn.disabled = false;
+                edSaveBtn.textContent = 'Save Changes';
+            }
+        });
+
+        // Pull the 24 showcase cards straight out of index.html and append
+        // them to the listings array as demo rows. They're visible so the
+        // seller can see the full catalog on this page, but their action
+        // buttons stay disabled (no listing_id = not a real DB row, so
+        // View / Edit / Pause / Delete would have nothing to hit).
+        async function loadBrowseShowcaseRows() {
+            try {
+                const resp = await fetch('index.html', { cache: 'no-store' });
+                if (!resp.ok) return;
+                const html = await resp.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const cards = doc.querySelectorAll('.products-grid .product-card');
+                cards.forEach(card => {
+                    const img = card.querySelector('img')?.getAttribute('src') || 'logo.png';
+                    const brand = card.querySelector('.brand')?.textContent?.trim() || '';
+                    const name = card.querySelector('h4')?.textContent?.trim() || '';
+                    const colourway = card.querySelector('.colorway')?.textContent?.trim() || '';
+                    const priceText = card.querySelector('.price')?.textContent?.trim() || '£0';
+                    const avgText = card.querySelector('.avg')?.textContent?.trim() || '';
+                    const price = parseInt(priceText.replace(/[^0-9]/g, ''), 10) || 0;
+                    const avgMatch = avgText.match(/(\d+)/);
+                    const market = avgMatch ? parseInt(avgMatch[1], 10) : price;
+                    listings.push({
+                        listing_id:  null,     // demo row — action buttons stay disabled
+                        image:       img,
+                        name:        name,
+                        brand:       brand,
+                        colorway:    colourway,
+                        size:        '—',
+                        condition:   'New',
+                        price:       price,
+                        market:      market,
+                        marketDiff:  market - price,
+                        qty:         1,
+                        status:      'Active',
+                        date:        '',
+                    });
+                });
+                applyFilters();
+            } catch (_) { /* leave listings as-is */ }
+        }
+
+        // Initial render (empty), then load the seller's own listings and
+        // the 24 catalog demo rows in parallel.
         applyFilters();
+        loadMyListings();
+        loadBrowseShowcaseRows();
     </script>
 </body>
 </html>

@@ -6,6 +6,40 @@
     max-width: 740px;
 }
 
+/* ── SNEAKER SELECT ── */
+.sneaker-search-card {
+    gap: 12px;
+}
+
+.sneaker-search-copy {
+    margin: 0;
+    color: #fff;
+    font-size: 0.98rem;
+    line-height: 1.55;
+}
+
+.sneaker-select-wrapper {
+    position: relative;
+}
+
+.sneaker-select {
+    width: 100%;
+    cursor: pointer;
+}
+
+.sneaker-select optgroup {
+    color: #ff7b7b;
+    font-weight: 700;
+    font-style: normal;
+    background: #12151c;
+}
+
+.sneaker-select option {
+    color: #e4e6ee;
+    background: #1a1e2a;
+    padding: 6px 8px;
+}
+
 /* ── CARDS ── */
 .form-card {
     background: #12151c;
@@ -18,8 +52,8 @@
 }
 
 .form-card-title {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 700;
     color: #fff;
 }
 
@@ -38,9 +72,9 @@
 }
 
 .form-label {
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: #c4c9d8;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
 }
 
 .req { color: #e3000f; }
@@ -49,17 +83,17 @@
     background: #1a1e2a;
     border: 1px solid #252a38;
     border-radius: 8px;
-    color: #e4e6ee;
+    color: #fff;
     font-family: inherit;
-    font-size: 0.83rem;
-    padding: 10px 14px;
+    font-size: 0.98rem;
+    padding: 12px 14px;
     outline: none;
     transition: border-color 0.15s;
     width: 100%;
     appearance: auto;
 }
 
-.form-input::placeholder { color: #8891aa; }
+.form-input::placeholder { color: #b6bdcd; }
 
 .form-input:focus { border-color: #e3000f; }
 
@@ -87,9 +121,9 @@
 }
 
 .mkt-title {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #c4c9d8;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
     margin-bottom: 2px;
 }
 
@@ -103,16 +137,63 @@
 
 .mkt-row:last-child { border-bottom: none; padding-bottom: 0; }
 
-.mkt-label { font-size: 0.78rem; color: #8891aa; }
-.mkt-value { font-size: 0.83rem; font-weight: 600; color: #e4e6ee; }
+.mkt-label { font-size: 0.95rem; color: #fff; }
+.mkt-value { font-size: 1rem; font-weight: 700; color: #fff; }
 .mkt-green { color: #22c55e !important; }
 
 .market-confidence-panel {
+    position: relative;
     margin-top: 18px;
     padding: 22px;
     border-radius: 12px;
     background: linear-gradient(180deg, #141a24 0%, #10151d 100%);
     border: 1px solid #252a38;
+    transition: opacity 0.25s ease;
+}
+
+.market-confidence-panel[data-state="empty"] {
+    opacity: 0.78;
+}
+
+/* Pulsing overlay: visible only while we're fetching market data for a
+   newly-selected sneaker, so the seller knows the numbers are about to
+   refresh. */
+.market-confidence-loading {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(19, 24, 34, 0.55);
+    backdrop-filter: blur(1px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 2;
+}
+
+.market-confidence-panel[data-state="loading"] .market-confidence-loading {
+    opacity: 1;
+    animation: mktPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes mktPulse {
+    0%   { background: rgba(19, 24, 34, 0.55); }
+    50%  { background: rgba(34, 45, 66, 0.55); }
+    100% { background: rgba(19, 24, 34, 0.55); }
+}
+
+/* Fade helper applied to every value that gets swapped in from the API
+   response. The JS toggles .is-fading for ~160ms while replacing the
+   textContent, producing a smooth cross-fade instead of a hard jump. */
+.mkt-fade {
+    transition: opacity 0.18s ease;
+}
+
+.mkt-fade.is-fading {
+    opacity: 0;
+}
+
+.confidence-meter-fill {
+    transition: width 0.45s ease;
 }
 
 .market-confidence-header {
@@ -125,8 +206,8 @@
 
 .market-confidence-kicker {
     margin: 0;
-    color: #ff7b7b;
-    font-size: 0.76rem;
+    color: #ff9b9b;
+    font-size: 0.88rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -134,15 +215,16 @@
 
 .market-confidence-title {
     margin: 6px 0;
-    font-size: 1rem;
+    font-size: 1.18rem;
+    font-weight: 700;
     color: #fff;
 }
 
 .market-confidence-copy {
     margin: 0;
-    color: #98a1b5;
-    font-size: 0.82rem;
-    line-height: 1.5;
+    color: #fff;
+    font-size: 0.96rem;
+    line-height: 1.55;
 }
 
 .market-confidence-tabs {
@@ -158,8 +240,8 @@
     border-radius: 8px;
     padding: 10px 16px;
     background: transparent;
-    color: #8891aa;
-    font-size: 0.8rem;
+    color: #fff;
+    font-size: 0.95rem;
     font-weight: 600;
 }
 
@@ -218,15 +300,16 @@
 
 .confidence-range-point strong {
     display: block;
-    font-size: 0.92rem;
+    font-size: 1.1rem;
     font-weight: 700;
 }
 
 .confidence-range-point span {
     display: block;
     margin-top: 2px;
-    color: #8891aa;
-    font-size: 0.76rem;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 600;
 }
 
 .confidence-range-point.low strong { color: #58a6ff; }
@@ -259,14 +342,14 @@
 
 .pricing-recommendation-body h5 {
     margin: 0 0 8px;
-    font-size: 0.98rem;
+    font-size: 1.15rem;
     color: #fff;
 }
 
 .pricing-recommendation-body p {
     margin: 0;
-    color: #d6dbea;
-    font-size: 0.86rem;
+    color: #fff;
+    font-size: 1rem;
     line-height: 1.55;
 }
 
@@ -291,17 +374,17 @@
 .recommendation-target-badge {
     display: inline-flex;
     align-items: center;
-    padding: 8px 12px;
+    padding: 9px 14px;
     border-radius: 8px;
-    background: rgba(34, 197, 94, 0.13);
-    color: #22c55e;
-    font-size: 0.8rem;
+    background: rgba(34, 197, 94, 0.18);
+    color: #fff;
+    font-size: 0.95rem;
     font-weight: 700;
 }
 
 .recommendation-target-note {
-    color: #98a1b5;
-    font-size: 0.78rem;
+    color: #fff;
+    font-size: 0.92rem;
 }
 
 .confidence-range-metrics {
@@ -317,8 +400,9 @@
 
 .confidence-metric-card label {
     display: block;
-    color: #98a1b5;
-    font-size: 0.78rem;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
     margin-bottom: 12px;
 }
 
@@ -344,9 +428,9 @@
 }
 
 .confidence-meter-value,
-.days-to-sell-value {
+.confidence-range-value {
     color: #fff;
-    font-size: 1rem;
+    font-size: 1.15rem;
     font-weight: 700;
 }
 
@@ -377,15 +461,15 @@
 }
 
 .upload-cta {
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 600;
-    color: #e4e6ee;
+    color: #fff;
     pointer-events: none;
 }
 
 .upload-hint {
-    font-size: 0.74rem;
-    color: #8891aa;
+    font-size: 0.9rem;
+    color: #fff;
     pointer-events: none;
 }
 
@@ -416,9 +500,9 @@
     background: #1a1e2a;
     border: 1px solid #252a38;
     border-radius: 10px;
-    color: #e4e6ee;
+    color: #fff;
     font-family: inherit;
-    font-size: 0.88rem;
+    font-size: 1rem;
     font-weight: 600;
     padding: 14px;
     cursor: pointer;
@@ -433,7 +517,7 @@
     border-radius: 10px;
     color: #fff;
     font-family: inherit;
-    font-size: 0.88rem;
+    font-size: 1rem;
     font-weight: 700;
     padding: 14px;
     cursor: pointer;

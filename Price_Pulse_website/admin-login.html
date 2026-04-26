@@ -34,13 +34,13 @@
 
             <form class="login-form" id="admin-login-form" novalidate>
 
-                <label class="login-label" for="admin-username">Username</label>
-                <input id="admin-username" class="login-input" type="text" placeholder="Enter admin username" autocomplete="username">
+                <label class="login-label" for="admin-username">Email</label>
+                <input id="admin-username" class="login-input" type="email" placeholder="Enter admin email" autocomplete="username">
 
                 <label class="login-label" for="admin-password">Password</label>
                 <input id="admin-password" class="login-input" type="password" placeholder="Enter admin password" autocomplete="current-password">
 
-                <p class="admin-error-msg" id="admin-error" hidden>Invalid username or password.</p>
+                <p class="admin-error-msg" id="admin-error" hidden>Invalid email or password.</p>
 
                 <button type="submit" class="primary-login-btn">Sign In to Admin Panel</button>
             </form>
@@ -49,28 +49,55 @@
 
             <div class="admin-demo-creds">
                 <span class="demo-label">Demo Credentials:</span>
-                Username: admin &nbsp;|&nbsp; Password: admin123
+                Email: admin@pricepulse.local &nbsp;|&nbsp; Password: admin1234
             </div>
 
         </section>
     </main>
 
     <script>
-        // Handle admin form submit on this page
-        document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+        // Real admin login: POSTs to /login like the regular login page,
+        // verifies the returned account is type='admin', and persists the
+        // email in localStorage so admin-panel.html can attach
+        // X-User-Email on its admin-gated fetches.
+        document.getElementById('admin-login-form').addEventListener('submit', async function (e) {
             e.preventDefault();
 
-            // Read what the user typed
-            const username = document.getElementById('admin-username').value.trim();
+            const email    = document.getElementById('admin-username').value.trim().toLowerCase();
             const password = document.getElementById('admin-password').value;
             const errorMsg = document.getElementById('admin-error');
 
-            // Simple hardcoded check for now (demo credentials)
-            if (username === 'admin' && password === 'admin123') {
+            try {
+                const resp = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+                const data = await resp.json().catch(() => ({}));
+
+                if (!resp.ok || !data.ok) {
+                    // Wrong creds OR a suspended account — show generic message.
+                    errorMsg.textContent = data.error || 'Invalid email or password.';
+                    errorMsg.hidden = false;
+                    return;
+                }
+
+                if (data.type !== 'admin') {
+                    // Real user, but not an admin — block panel access.
+                    errorMsg.textContent = 'This account is not an administrator.';
+                    errorMsg.hidden = false;
+                    return;
+                }
+
+                // Persist what admin-panel.html's adminHeaders() helper reads.
+                localStorage.setItem('userEmail', data.email);
+                localStorage.setItem('userRole',  'admin');
+                localStorage.setItem('userName',  data.first_name || 'Admin');
+
                 errorMsg.hidden = true;
                 window.location.href = 'admin-panel.html';
-            } else {
-                // If details are wrong, keep user here and show message
+            } catch (err) {
+                errorMsg.textContent = 'Network error — could not reach the login service.';
                 errorMsg.hidden = false;
             }
         });

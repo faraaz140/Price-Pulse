@@ -110,16 +110,51 @@
             });
         });
 
-        // Front-end check: passwords must match before we continue
-        registerForm.addEventListener('submit', e => {
+        // Create the account by POSTing to the Flask /register endpoint,
+        // which inserts into the Users table in db.db with a hashed password.
+        registerForm.addEventListener('submit', async e => {
             e.preventDefault();
             if (passwordInput.value !== confirmInput.value) {
                 alert('Passwords do not match.');
                 return;
             }
 
-            // Demo behavior for now: after sign up, send user to home page
-            window.location.href = 'index.html';
+            const first_name = document.getElementById('first-name').value.trim();
+            const last_name = document.getElementById('last-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const phone_number = document.getElementById('phone-number').value.trim();
+            const activeTab = document.querySelector('.role-tab.is-active');
+            const type = activeTab ? activeTab.dataset.role.toLowerCase() : 'buyer';
+            const password = passwordInput.value;
+            const submitBtn = registerForm.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        first_name, last_name, email, password, phone_number, type
+                    })
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.ok) {
+                    alert(result.error || 'Registration failed. Please try again.');
+                    return;
+                }
+
+                localStorage.setItem('userRole', result.type);
+                localStorage.setItem('userEmail', result.email);
+                localStorage.setItem('userFirstName', result.first_name);
+                window.location.href = result.type === 'seller'
+                    ? 'seller-dashboard.html'
+                    : 'index.html';
+            } catch (err) {
+                alert('Could not reach the server. Make sure the Price Pulse API is running.');
+            } finally {
+                submitBtn.disabled = false;
+            }
         });
     </script>
 </body>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,6 +23,12 @@
             <button id="browse-btn">Browse</button>
             <button id="sell-btn">Sell</button>
             <button id="buyer-btn">Buyer</button>
+            <button id="buyer-messages-btn" aria-label="Your Messages" title="Your Messages">
+                <span class="buyer-msg-icon">✉</span>
+            </button>
+            <button id="settings-btn" aria-label="Account Settings" title="Account Settings" onclick="window.location.href='buyer-account-settings.html'">
+                <span class="settings-gear">⚙</span>
+            </button>
             <button id="logout-btn" onclick="window.location.href='login.html'">Logout</button>
         </nav>
     </header>
@@ -158,7 +165,7 @@
                 <!-- Card 3 -->
                 <a href="dunk-low-detail.html" class="product-card-link">
                 <div class="product-card">
-                    <img src="dunk-low.jpg" alt="Yeezy Boost 350 V2 Butter">
+                    <img src="yeezy-butter.jpg" alt="Yeezy Boost 350 V2 Butter">
                     <p class="brand">Adidas</p>
                     <h4>adidas-Yeezy-Boost-350-V2-Butter</h4>
                     <p class="colorway">Butter</p>
@@ -643,6 +650,8 @@
     </section>
 
     <script src="script.js?v=20260327-2"></script>
+    <script src="buyer-messages.js?v=20260418-1" defer></script>
+    <script src="browse-listings.js?v=20260422-1" defer></script>
 <script>
     // Sell button: redirect based on logged-in user role
     document.getElementById('sell-btn').addEventListener('click', () => {
@@ -654,6 +663,29 @@
             window.location.href = 'login.html?role=seller';
         }
     });
+
+    // Admin moderation: the homepage's product cards are static HTML, so
+    // any sneaker an admin has hidden via the panel still appears here
+    // unless we strip it from the DOM. Fetch the hidden list once on load
+    // and remove any matching card by its <h4> sneaker_name.
+    (async () => {
+        try {
+            const resp = await fetch('/api/sneakers/hidden', { cache: 'no-store' });
+            if (!resp.ok) return;
+            const { hidden_names = [] } = await resp.json();
+            if (!hidden_names.length) return;
+            const hidden = new Set(hidden_names);
+            document.querySelectorAll('.product-card').forEach(card => {
+                const name = (card.querySelector('h4')?.textContent || '').trim();
+                if (hidden.has(name)) {
+                    // Remove the whole anchor wrapper so the grid reflows
+                    // and there's no clickable ghost left behind.
+                    const wrapper = card.closest('.product-card-link') || card;
+                    wrapper.remove();
+                }
+            });
+        } catch (_) { /* network error — leave cards visible rather than break the page */ }
+    })();
 </script>
 </body>
 </html>

@@ -134,23 +134,79 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, '&#39;');
     }
 
-    function buildMessagesMarkup(messages) {
+    function buildRepliesMarkup(replies) {
+        if (!Array.isArray(replies) || !replies.length) return '';
+        return `<div class="message-replies">` + replies.map(reply => `
+            <div class="message-reply">
+                <div class="message-reply-top">
+                    <strong>${escapeHtml(reply.from || 'Seller')}</strong>
+                    <span>${escapeHtml(formatMessageTime(reply.sentAt))}</span>
+                </div>
+                <p>${escapeHtml(reply.text || '')}</p>
+            </div>
+        `).join('') + `</div>`;
+    }
+
+    function buildMessagesMarkup(messages, opts = {}) {
+        const { showReplyButton = true } = opts;
         if (!messages.length) {
             return '<div class="message-empty">No buyer messages yet.</div>';
         }
 
         return messages.slice(0, 20).map(message => {
+            const safeId = escapeHtml(String(message.id));
+            const replyButton = showReplyButton
+                ? `<button type="button" class="message-reply-btn" data-message-id="${safeId}">Reply</button>`
+                : '';
             return `
-                <article class="message-item">
+                <article class="message-item" data-message-id="${safeId}">
                     <div class="message-item-top">
                         <strong>${escapeHtml(message.buyerName || 'Buyer')}</strong>
                         <span>${escapeHtml(formatMessageTime(message.sentAt))}</span>
                     </div>
                     <div class="message-item-meta">${escapeHtml(message.productName || 'Sneaker Listing')} • Size: ${escapeHtml(message.selectedSize || 'Not selected')}</div>
                     <p>${escapeHtml(message.message || '')}</p>
+                    ${buildRepliesMarkup(message.replies)}
+                    <div class="message-actions">
+                        ${replyButton}
+                        <button type="button" class="message-delete-btn" data-message-id="${safeId}">Delete</button>
+                    </div>
                 </article>
             `;
         }).join('');
+    }
+
+    function saveSellerMessages(messages) {
+        localStorage.setItem('sellerMessages', JSON.stringify(messages));
+    }
+
+    function handleReplyClick(messageId) {
+        const text = prompt('Reply to this buyer:');
+        if (!text || !text.trim()) return;
+
+        const all = getStoredSellerMessages();
+        const idx = all.findIndex(m => String(m.id) === String(messageId));
+        if (idx === -1) return;
+
+        const replies = Array.isArray(all[idx].replies) ? all[idx].replies : [];
+        replies.push({
+            id: Date.now(),
+            from: getCurrentSellerName(),
+            text: text.trim(),
+            sentAt: new Date().toISOString(),
+        });
+        all[idx].replies = replies;
+        saveSellerMessages(all);
+        renderMessages();
+    }
+
+    function handleDeleteClick(messageId) {
+        if (!confirm('Delete this message and all its replies? This cannot be undone.')) return;
+        const all = getStoredSellerMessages();
+        const next = all.filter(m => String(m.id) !== String(messageId));
+        if (next.length === all.length) return;
+        saveSellerMessages(next);
+        renderMessages();
     }
 
     function getSidebarMessageButton() {
@@ -201,6 +257,10 @@ document.addEventListener('DOMContentLoaded', () => {
         overlay.querySelector('#close-seller-message-drawer').addEventListener('click', () => {
             overlay.classList.remove('open');
         });
+
+        // Reply/Delete clicks inside the drawer are handled by the global
+        // document listener registered once below — no per-drawer listener
+        // here, which previously fired twice for the same click.
 
         return overlay;
     }
@@ -383,6 +443,22 @@ document.addEventListener('DOMContentLoaded', () => {
             openNotificationsDrawer();
         });
     }
+
+    // Single delegated handler for Reply + Delete across the inline
+    // dashboard list AND the slide-in drawer.
+    document.addEventListener('click', event => {
+        const replyBtn = event.target.closest('.message-reply-btn');
+        if (replyBtn) {
+            event.preventDefault();
+            handleReplyClick(replyBtn.dataset.messageId);
+            return;
+        }
+        const deleteBtn = event.target.closest('.message-delete-btn');
+        if (deleteBtn) {
+            event.preventDefault();
+            handleDeleteClick(deleteBtn.dataset.messageId);
+        }
+    });
 
     window.addEventListener('storage', event => {
         if (event.key === 'sellerMessages' || event.key === 'sellerReviews' || event.key === 'sellerPayoutHistory') {

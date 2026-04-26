@@ -6,8 +6,9 @@
     <title>Nike-Air-Presto-Off-White - Price Pulse</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="volatility.js?v=20260420-1" defer></script>
 </head>
-<body>
+<body data-sneaker-name="Nike-Air-Presto-Off-White">
     <header>
         <img id="logo" src="logo.png" alt="Price Pulse logo">
         <nav id="top-nav">
@@ -87,6 +88,30 @@
                         <div class="stat-item">
                             <label>Confidence</label>
                             <p class="stat-value confidence-high">HIGH</p>
+                        </div>
+                    </div>
+
+                                        <!-- Price Volatility indicator — populated at runtime by
+                         volatility.js from /api/volatility (or the static
+                         fallback baked into that script). -->
+                    <div id="volatility-card" class="volatility-card volatility-loading" data-state="loading">
+                        <div class="volatility-header">
+                            <div class="volatility-title">
+                                <span class="volatility-icon">〜</span>
+                                <span>Price Volatility</span>
+                            </div>
+                            <div class="volatility-dots" aria-hidden="true">
+                                <span class="dot"></span><span class="dot"></span>
+                                <span class="dot"></span><span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                        </div>
+                        <div class="volatility-body">
+                            <p class="volatility-explanation">Loading price volatility…</p>
+                            <div class="volatility-label-wrap">
+                                <div class="volatility-label">—</div>
+                                <div class="volatility-variance">— variance</div>
+                            </div>
                         </div>
                     </div>
 
@@ -610,7 +635,7 @@
 
 
 
-<script src="script.js"></script>
+<script src="script.js?v=20260422-1"></script>
 </body>
 </html>
 

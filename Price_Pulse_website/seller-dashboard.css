@@ -116,26 +116,26 @@ body {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     background: #1a1e2a;
     border: 1px solid #252a38;
-    border-radius: 8px;
-    padding: 8px 14px;
+    border-radius: 10px;
+    padding: 14px 18px;
 }
 
-.topbar-search i { color: #8891aa; font-size: 0.9rem; }
+.topbar-search i { color: #c4c9d8; font-size: 1.1rem; }
 
 .topbar-search input {
     background: none;
     border: none;
     outline: none;
-    color: #e4e6ee;
+    color: #fff;
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: 1rem;
     width: 100%;
 }
 
-.topbar-search input::placeholder { color: #8891aa; }
+.topbar-search input::placeholder { color: #c4c9d8; }
 
 .topbar-icons {
     display: flex;
@@ -248,9 +248,9 @@ body {
 }
 
 .page-heading p {
-    font-size: 0.8rem;
-    color: #8891aa;
-    margin-top: 4px;
+    font-size: 1rem;
+    color: #fff;
+    margin-top: 6px;
 }
 
 /* ── METRIC CARDS ── */
@@ -450,6 +450,82 @@ body {
     padding: 16px;
     color: #8891aa;
     font-size: 0.82rem;
+}
+
+.message-replies {
+    margin-top: 10px;
+    padding-left: 12px;
+    border-left: 2px solid #e3000f;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.message-reply {
+    background: #141a26;
+    border: 1px solid #252a38;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.message-reply-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.message-reply-top strong {
+    color: #e3000f;
+    font-size: 0.82rem;
+}
+
+.message-reply-top span {
+    color: #8891aa;
+    font-size: 0.7rem;
+}
+
+.message-reply p {
+    color: #e4e6ee;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.message-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.message-reply-btn,
+.message-delete-btn,
+.buyer-message-delete-btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.message-reply-btn         { background: #e3000f; color: #fff; }
+.message-reply-btn:hover   { background: #c0000d; }
+
+.message-delete-btn,
+.buyer-message-delete-btn {
+    background: transparent;
+    color: #e4e6ee;
+    border: 1px solid #2a2f40;
+}
+
+.message-delete-btn:hover,
+.buyer-message-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: #ef4444;
+    color: #ef4444;
 }
 
 #seller-message-drawer-overlay {

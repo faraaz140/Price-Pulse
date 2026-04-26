@@ -9,7 +9,38 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="checkout.css">
+    <!--
+        PayPal JavaScript SDK. The `client-id=sb` value is PayPal's public
+        sandbox client ID intended for demo / quick-start integrations —
+        swap it for a real client ID (and move the secret to the backend)
+        before going to production. `currency=GBP` matches the rest of the
+        site, and `intent=capture` finalises payment when onApprove fires.
+    -->
+    <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=GBP&intent=capture"></script>
     <script src="checkout.js" defer></script>
+    <style>
+        /* Payment-method tabs — keeps the UI consistent with the card panel
+           and lets the buyer flip between Card and PayPal without scrolling. */
+        .payment-method-tabs {
+            display: flex; gap: 8px; margin: 0 0 16px;
+        }
+        .payment-method-tabs button {
+            flex: 1; padding: 10px 12px;
+            background: transparent; color: #cbd5e1;
+            border: 1px solid #2a2f3a; border-radius: 8px;
+            font: inherit; cursor: pointer; transition: all .15s;
+        }
+        .payment-method-tabs button.is-active {
+            background: #ef4444; color: #fff; border-color: #ef4444;
+        }
+        .payment-method-tabs button .bi { margin-right: 6px; }
+        #paypal-button-container { min-height: 45px; }
+        .paypal-note {
+            margin-top: 10px; color: #94a3b8; font-size: 12px;
+        }
+        .pay-pane { display: none; }
+        .pay-pane.is-active { display: block; }
+    </style>
 </head>
 <body>
     <header class="checkout-topbar">
@@ -90,23 +121,40 @@
 
                 <section class="checkout-card">
                     <h2><i class="bi bi-credit-card"></i> Payment Information</h2>
-                    <div class="input-row">
-                        <label>Card Number
-                            <input id="card-number" type="text" inputmode="numeric" placeholder="1234 5678 9012 3456" required>
-                        </label>
+
+                    <div class="payment-method-tabs" role="tablist">
+                        <button type="button" id="pay-tab-card" class="is-active" data-method="card" role="tab" aria-selected="true">
+                            <i class="bi bi-credit-card"></i> Card
+                        </button>
+                        <button type="button" id="pay-tab-paypal" data-method="paypal" role="tab" aria-selected="false">
+                            <i class="bi bi-paypal"></i> PayPal
+                        </button>
                     </div>
-                    <div class="input-row">
-                        <label>Name on Card
-                            <input id="name-on-card" type="text" placeholder="John Adams" required>
-                        </label>
+
+                    <div id="pay-pane-card" class="pay-pane is-active">
+                        <div class="input-row">
+                            <label>Card Number
+                                <input id="card-number" type="text" inputmode="numeric" placeholder="1234 5678 9012 3456" required>
+                            </label>
+                        </div>
+                        <div class="input-row">
+                            <label>Name on Card
+                                <input id="name-on-card" type="text" placeholder="John Adams" required>
+                            </label>
+                        </div>
+                        <div class="input-row two-up">
+                            <label>Expiry Date
+                                <input id="expiry" type="text" placeholder="MM/YY" required>
+                            </label>
+                            <label>CVV
+                                <input id="cvv" type="text" inputmode="numeric" placeholder="123" required>
+                            </label>
+                        </div>
                     </div>
-                    <div class="input-row two-up">
-                        <label>Expiry Date
-                            <input id="expiry" type="text" placeholder="MM/YY" required>
-                        </label>
-                        <label>CVV
-                            <input id="cvv" type="text" inputmode="numeric" placeholder="123" required>
-                        </label>
+
+                    <div id="pay-pane-paypal" class="pay-pane">
+                        <div id="paypal-button-container"></div>
+                        <p class="paypal-note">You'll be redirected to PayPal sandbox to approve the payment. The order is created when PayPal confirms approval.</p>
                     </div>
                 </section>
 

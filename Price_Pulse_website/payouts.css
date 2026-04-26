@@ -20,26 +20,27 @@
 .pay-card-label {
     display: flex;
     align-items: center;
-    gap: 7px;
-    font-size: 0.78rem;
-    margin-bottom: 8px;
-}
-
-.pay-card.green .pay-card-label { color: rgba(255,255,255,0.85); }
-.pay-card:not(.green) .pay-card-label { color: #8891aa; }
-.pay-card-label i { font-size: 0.9rem; }
-
-.pay-card-amount {
-    font-size: 2rem;
-    font-weight: 700;
-    color: #fff;
-    line-height: 1;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 600;
     margin-bottom: 10px;
 }
 
-.pay-card-sub { font-size: 0.78rem; }
-.pay-card.green .pay-card-sub      { color: rgba(255,255,255,0.7); }
-.pay-card:not(.green) .pay-card-sub { color: #8891aa; }
+.pay-card.green .pay-card-label { color: #fff; }
+.pay-card:not(.green) .pay-card-label { color: #fff; }
+.pay-card-label i { font-size: 1.05rem; }
+
+.pay-card-amount {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 14px;
+}
+
+.pay-card-sub { font-size: 0.95rem; font-weight: 600; }
+.pay-card.green .pay-card-sub      { color: #fff; }
+.pay-card:not(.green) .pay-card-sub { color: #fff; }
 
 .payout-req-btn {
     width: 100%;
@@ -65,7 +66,7 @@
     padding: 20px 24px;
 }
 
-.section-card h3 { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 14px; }
+.section-card h3 { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 18px; }
 
 /* ── PAYOUT METHODS ── */
 .pay-method {
@@ -95,20 +96,20 @@
 .pay-method-icon.blue   { background: #2563eb; }
 .pay-method-icon.purple { background: #7c3aed; }
 
-.pay-method-name { font-weight: 600; color: #e4e6ee; font-size: 0.88rem; }
-.pay-method-sub  { font-size: 0.75rem; color: #8891aa; }
+.pay-method-name { font-weight: 700; color: #fff; font-size: 1.05rem; }
+.pay-method-sub  { font-size: 0.95rem; color: #fff; margin-top: 3px; }
 
 .primary-badge {
     margin-left: auto;
     color: #22c55e;
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.95rem;
+    font-weight: 700;
 }
 
 .set-primary-link {
     margin-left: auto;
-    color: #8891aa;
-    font-size: 0.78rem;
+    color: #fff;
+    font-size: 0.95rem;
     cursor: pointer;
     background: none;
     border: none;
@@ -121,12 +122,13 @@
 .add-method-btn {
     display: block;
     width: 100%;
-    padding: 12px;
+    padding: 14px;
     background: none;
     border: 1px dashed #2a2f40;
     border-radius: 10px;
-    color: #8891aa;
-    font-size: 0.85rem;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
     cursor: pointer;
     font-family: inherit;
     transition: border-color 0.15s, color 0.15s;
@@ -203,10 +205,10 @@
 
 .payout-method-form label {
     display: grid;
-    gap: 8px;
-    color: #e4e6ee;
-    font-size: 0.84rem;
-    font-weight: 500;
+    gap: 10px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
 }
 
 .payout-method-form input,
@@ -216,9 +218,9 @@
     background: #0f131d;
     color: #fff;
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 16px 18px;
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: 1.05rem;
 }
 
 .payout-method-form input:focus,
@@ -251,9 +253,9 @@
 .payout-modal-secondary,
 .payout-modal-primary {
     border-radius: 10px;
-    padding: 10px 16px;
+    padding: 14px 22px;
     font-family: inherit;
-    font-size: 0.84rem;
+    font-size: 1rem;
     cursor: pointer;
 }
 
@@ -284,49 +286,49 @@
 .pay-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.82rem;
+    font-size: 1rem;
 }
 
 .pay-table th {
-    padding: 10px 0;
+    padding: 14px 0;
     text-align: left;
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #8891aa;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #c4c9d8;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     border-bottom: 1px solid #1e2230;
 }
 
 .pay-table td {
-    padding: 14px 0;
+    padding: 18px 0;
     border-bottom: 1px solid #1a1e2a;
-    color: #c4c9d8;
+    color: #fff;
     vertical-align: middle;
 }
 
 .pay-table td:first-child { padding-right: 16px; }
 .pay-table tbody tr:last-child td { border-bottom: none; }
 
-.pay-amount { font-weight: 700; color: #fff; }
+.pay-amount { font-weight: 700; color: #fff; font-size: 1.05rem; }
 
 .pay-method-cell {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
 }
 
-.pay-method-cell i { color: #8891aa; }
+.pay-method-cell i { color: #fff; }
 
 .pay-status-badge {
     display: inline-block;
-    padding: 3px 10px;
+    padding: 6px 14px;
     border-radius: 20px;
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 0.9rem;
+    font-weight: 700;
 }
 
 .pay-status-badge.completed { background: rgba(34,197,94,0.15);   color: #22c55e; }
 .pay-status-badge.pending   { background: rgba(251,191,36,0.15);  color: #fbbf24; }
 
-.pay-txid { font-size: 0.78rem; color: #8891aa; }
+.pay-txid { font-size: 0.95rem; color: #fff; }

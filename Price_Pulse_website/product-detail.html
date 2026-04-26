@@ -6,8 +6,9 @@
     <title>Air-Jordan-1-Retro-High-Off-White-Chicago - Price Pulse</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="volatility.js?v=20260420-1" defer></script>
 </head>
-<body>
+<body data-sneaker-name="Air-Jordan-1-Retro-High-Off-White-Chicago">
     <header>
         <img id="logo" src="logo.png" alt="Price Pulse logo">
         <nav id="top-nav">
@@ -87,6 +88,30 @@
                         <div class="stat-item">
                             <label>Confidence</label>
                             <p class="stat-value confidence-high">HIGH</p>
+                        </div>
+                    </div>
+
+                    <!-- Price Volatility indicator — populated at runtime by
+                         volatility.js from /api/volatility (or the static
+                         fallback baked into that script). -->
+                    <div id="volatility-card" class="volatility-card volatility-loading" data-state="loading">
+                        <div class="volatility-header">
+                            <div class="volatility-title">
+                                <span class="volatility-icon">〰</span>
+                                <span>Price Volatility</span>
+                            </div>
+                            <div class="volatility-dots" aria-hidden="true">
+                                <span class="dot"></span><span class="dot"></span>
+                                <span class="dot"></span><span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                        </div>
+                        <div class="volatility-body">
+                            <p class="volatility-explanation">Loading price volatility…</p>
+                            <div class="volatility-label-wrap">
+                                <div class="volatility-label">—</div>
+                                <div class="volatility-variance">— variance</div>
+                            </div>
                         </div>
                     </div>
 
@@ -571,7 +596,71 @@
     </section>
 
 
-<script src="script.js"></script>
+<script>
+// Repoint this detail page at any sneaker selected via ?name=... so the
+// cards appended to Browse by browse-listings.js have a working detail
+// link. script.js (below) reads the sneaker identity from <h1> and
+// <body data-sneaker-name>, so we update those BEFORE its own
+// DOMContentLoaded handler runs by registering our listener first.
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const name = (params.get('name') || '').trim();
+    if (!name) return;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const h1 = document.querySelector('.product-info-section .product-header h1');
+        const brandLabel = document.querySelector('.product-info-section .brand-label');
+        const colorwayLabel = document.querySelector('.product-info-section .colorway-label');
+        if (h1) h1.textContent = name;
+        document.title = name + ' - Price Pulse';
+        document.body.dataset.sneakerName = name;
+
+        // If a seller has uploaded a photo for this sneaker's most recent
+        // active listing, swap the hero image over to it so the detail
+        // page matches the card the user just clicked on the Browse grid.
+        const heroImage = document.getElementById('product-image');
+        if (heroImage) {
+            fetch('/api/sneaker-image?name=' + encodeURIComponent(name))
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (data && data.image_path) {
+                        heroImage.src = data.image_path;
+                        heroImage.alt = name;
+                    }
+                })
+                .catch(() => { /* leave the default image in place */ });
+        }
+
+        // Heuristic split of "Adidas-Yeezy-Boost-350-V2-Zebra" into brand /
+        // model / colourway so the visible labels match the selected
+        // sneaker rather than staying on the Jordan 1 defaults.
+        const tokens = name.split('-').filter(Boolean);
+        if (tokens.length) {
+            const colourTokens = new Set(['black','white','red','blue','grey','gray','green',
+                'cream','chicago','zebra','beluga','pirate','copper','moonrock','bred','royal',
+                'banned','taxi','volt','cement','fire','pink','yellow','silver','gold','orange',
+                'purple','brown','butter','sesame','semi','frozen','tint','static','clay','mauve',
+                'hyperspace','true','glow','sand','earth','barely','university','court','shadow',
+                'dark','light','hyper','oreo','panda','smoke','anthracite','cool','tropical',
+                'valentine','all','hallows','eve','grim','reaper','reflective']);
+            let splitIdx = tokens.length;
+            for (let i = 3; i < tokens.length; i++) {
+                if (colourTokens.has(tokens[i].toLowerCase())) { splitIdx = i; break; }
+            }
+            const colourway = tokens.slice(splitIdx).join(' ');
+            if (colourway && colorwayLabel) colorwayLabel.textContent = colourway;
+        }
+
+        const low = name.toLowerCase();
+        let brand = '';
+        if (low.includes('yeezy') || low.startsWith('adidas')) brand = 'Adidas';
+        else if (/jordan|nike|dunk|blazer|zoom|presto|vapormax|force|max/.test(low)) brand = 'Nike';
+        else if (low.includes('off-white')) brand = 'Off-White';
+        if (brand && brandLabel) brandLabel.textContent = brand;
+    });
+})();
+</script>
+<script src="script.js?v=20260422-1"></script>
 </body>
 </html>
 

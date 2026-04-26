@@ -76,6 +76,126 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('Tracking updates will be sent to ' + (shipping.email || 'your email') + '.');
     });
 
+    // ── Leave a Review ──
+    // The seller name was carried through from checkout via the
+    // lastOrderConfirmation payload (data.sellerName). We use it as the
+    // path segment when POSTing to /api/sellers/<name>/reviews so the
+    // backend can update the right seller's rating + tier.
+    const reviewBlock     = document.getElementById('review-block');
+    const reviewForm      = document.getElementById('review-form');
+    const reviewSellerEl  = document.getElementById('review-seller-name');
+    const reviewStatus    = document.getElementById('review-status');
+    const reviewSubmit    = document.getElementById('review-submit');
+    const reviewPicker    = document.getElementById('review-seller-picker');
+    const reviewSelect    = document.getElementById('review-seller-select');
+
+    // The seller name picked at checkout. May be empty when the buyer
+    // came from a flow that didn't capture one — in that case we let
+    // them choose from the full list of sellers via the dropdown.
+    let activeSellerName = (data.sellerName || '').trim();
+    const updateHeading = () => {
+        if (reviewSellerEl) reviewSellerEl.textContent = activeSellerName || 'a seller';
+    };
+    updateHeading();
+
+    if (!activeSellerName && reviewPicker && reviewSelect) {
+        reviewPicker.style.display = 'block';
+        fetch('/api/sellers')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                const sellers = data?.sellers || [];
+                if (!sellers.length) {
+                    reviewSelect.innerHTML = '<option value="" disabled selected>No sellers available</option>';
+                    return;
+                }
+                reviewSelect.innerHTML = '<option value="" disabled selected>Select a seller…</option>';
+                sellers.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.display_name;
+                    opt.textContent = `${s.display_name} (★${s.rating}, ${s.tier})`;
+                    reviewSelect.appendChild(opt);
+                });
+            })
+            .catch(() => {
+                reviewSelect.innerHTML = '<option value="" disabled selected>Could not load sellers</option>';
+            });
+        reviewSelect.addEventListener('change', () => {
+            activeSellerName = reviewSelect.value;
+            updateHeading();
+        });
+    }
+
+    // Don't let a single buyer submit twice for the same order.
+    const reviewedKey = 'reviewedOrders';
+    const reviewedOrders = (() => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(reviewedKey) || '[]');
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) { return []; }
+    })();
+    if (reviewBlock && data.orderId && reviewedOrders.includes(data.orderId)) {
+        reviewBlock.classList.add('is-done');
+    }
+
+    reviewForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeSellerName) {
+            reviewStatus.textContent = 'Pick a seller from the dropdown above first.';
+            reviewStatus.className = 'review-status error';
+            return;
+        }
+        const checked = reviewForm.querySelector('input[name="rating"]:checked');
+        if (!checked) {
+            reviewStatus.textContent = 'Please pick a star rating first.';
+            reviewStatus.className = 'review-status error';
+            return;
+        }
+        const rating = Number(checked.value);
+        const comment = document.getElementById('review-comment')?.value || '';
+
+        reviewSubmit.disabled = true;
+        reviewStatus.textContent = 'Submitting…';
+        reviewStatus.className = 'review-status';
+        try {
+            const resp = await fetch(
+                '/api/sellers/' + encodeURIComponent(activeSellerName) + '/reviews',
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        rating,
+                        comment,
+                        buyer_email: shipping.email || '',
+                        order_id: data.orderId,
+                    }),
+                },
+            );
+            const body = await resp.json().catch(() => null);
+            if (!resp.ok || !(body && body.ok)) {
+                reviewStatus.textContent = (body && body.error) || 'Could not submit review.';
+                reviewStatus.className = 'review-status error';
+                return;
+            }
+            reviewStatus.textContent =
+                'Review submitted — ' + activeSellerName + ' is now ' +
+                body.tier.toUpperCase() + ' (avg ' + body.rating.toFixed(2) + ' over ' +
+                body.review_count + ' review' + (body.review_count === 1 ? '' : 's') + ').';
+            reviewStatus.className = 'review-status success';
+            reviewBlock.classList.add('is-done');
+
+            // Persist so a refresh doesn't show the form again.
+            if (data.orderId && !reviewedOrders.includes(data.orderId)) {
+                reviewedOrders.push(data.orderId);
+                try { localStorage.setItem(reviewedKey, JSON.stringify(reviewedOrders)); } catch (_) {}
+            }
+        } catch (_) {
+            reviewStatus.textContent = 'Network error — try again.';
+            reviewStatus.className = 'review-status error';
+        } finally {
+            reviewSubmit.disabled = false;
+        }
+    });
+
     renderTopbarBasketCount();
 
     window.addEventListener('storage', event => {

@@ -136,21 +136,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function validateCheckout() {
-        const requiredIds = [
-            'full-name',
-            'email',
-            'address-1',
-            'city',
-            'town',
-            'postcode',
-            'country',
-            'card-number',
-            'name-on-card',
-            'expiry',
-            'cvv'
-        ];
+    // Tracks which payment method is currently selected via the tabs
+    // above the payment card. Card → use the existing card form +
+    // Complete Purchase button. PayPal → render the Smart Button and
+    // bypass the card-number / name-on-card / expiry / cvv requirement.
+    let paymentMethod = 'card';
 
+    function validateCheckout(method) {
+        const which = method || paymentMethod;
+        const requiredIds = [
+            'full-name', 'email', 'address-1',
+            'city', 'town', 'postcode', 'country',
+        ];
+        if (which === 'card') {
+            requiredIds.push('card-number', 'name-on-card', 'expiry', 'cvv');
+        }
         for (const id of requiredIds) {
             const input = document.getElementById(id);
             if (!input || !String(input.value || '').trim()) {
@@ -158,7 +158,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return false;
             }
         }
-
         return termsCheckbox?.checked;
     }
 
@@ -222,6 +221,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        completePurchase();
+    });
+
+    function completePurchase(extra) {
         const savedOrder = saveOrder();
         reduceSellerInventory(savedOrder);
 
@@ -233,12 +236,89 @@ document.addEventListener('DOMContentLoaded', () => {
             size: savedOrder.size,
             total: savedOrder.total,
             createdAt: savedOrder.createdAt,
-            shippingAddress: savedOrder.shippingAddress
+            shippingAddress: savedOrder.shippingAddress,
+            ...(extra || {}),
         }));
 
         localStorage.removeItem('checkoutOrderDraft');
         window.location.href = 'order-confirmation.html';
-    });
+    }
+
+    // ── Payment-method tabs + PayPal Smart Buttons ──
+    const cardPane   = document.getElementById('pay-pane-card');
+    const paypalPane = document.getElementById('pay-pane-paypal');
+    const tabCard    = document.getElementById('pay-tab-card');
+    const tabPaypal  = document.getElementById('pay-tab-paypal');
+    let paypalRendered = false;
+
+    function setPaymentMethod(method) {
+        paymentMethod = method;
+        const isCard = method === 'card';
+        cardPane?.classList.toggle('is-active', isCard);
+        paypalPane?.classList.toggle('is-active', !isCard);
+        tabCard?.classList.toggle('is-active', isCard);
+        tabPaypal?.classList.toggle('is-active', !isCard);
+        tabCard?.setAttribute('aria-selected', String(isCard));
+        tabPaypal?.setAttribute('aria-selected', String(!isCard));
+        // Hide the manual Complete Purchase button when PayPal is the
+        // active method — PayPal's own button finalises the order.
+        if (completeBtn) completeBtn.style.display = isCard ? '' : 'none';
+        if (!isCard) renderPaypalButtons();
+    }
+    tabCard?.addEventListener('click', () => setPaymentMethod('card'));
+    tabPaypal?.addEventListener('click', () => setPaymentMethod('paypal'));
+
+    function renderPaypalButtons() {
+        if (paypalRendered) return;
+        if (typeof window.paypal === 'undefined') {
+            const note = document.createElement('p');
+            note.className = 'paypal-note';
+            note.style.color = '#f87171';
+            note.textContent = "PayPal SDK didn't load — check your network or ad-blocker.";
+            paypalPane?.prepend(note);
+            return;
+        }
+        paypalRendered = true;
+        window.paypal.Buttons({
+            style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
+            // Validate shipping + terms before opening the PayPal popup so
+            // the buyer gets the same gating the card flow has.
+            onClick: (_data, actions) => {
+                if (!validateCheckout('paypal')) {
+                    alert('Please complete all required shipping fields and accept the terms before paying with PayPal.');
+                    return actions.reject();
+                }
+                return actions.resolve();
+            },
+            createOrder: (_data, actions) => {
+                const subtotal = Number(draft.price || 0);
+                const shipping = getSelectedShipping();
+                const total = (subtotal + shipping).toFixed(2);
+                return actions.order.create({
+                    purchase_units: [{
+                        description: [draft.productName, draft.colorway].filter(Boolean).join(' - ') || 'Price Pulse order',
+                        amount: { value: total, currency_code: 'GBP' },
+                    }],
+                });
+            },
+            onApprove: async (_data, actions) => {
+                try {
+                    const details = await actions.order.capture();
+                    completePurchase({
+                        paymentMethod: 'paypal',
+                        paypalOrderId: details?.id || null,
+                        paypalPayerEmail: details?.payer?.email_address || null,
+                    });
+                } catch (err) {
+                    alert('PayPal capture failed — order not placed.');
+                }
+            },
+            onError: (err) => {
+                console.error('[PP] PayPal error:', err);
+                alert('Something went wrong with PayPal — try again or use the Card option.');
+            },
+        }).render('#paypal-button-container');
+    }
 
     loadBuyerDefaults();
     renderTotals();

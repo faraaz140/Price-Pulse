@@ -4,7 +4,19 @@
     border: 1px solid #1e2230;
     border-radius: 12px;
     padding: 22px 24px;
+    margin-bottom: 14px;
 }
+
+.trend-loading {
+    padding: 24px;
+    color: #8891aa;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+#trend-cards-container:empty { display: none; }
+
+.trend-bars { align-items: flex-end; }
 
 .trend-card-header {
     display: flex;
@@ -13,16 +25,16 @@
     margin-bottom: 14px;
 }
 
-.trend-sneaker-name { font-size: 1.05rem; font-weight: 700; color: #fff; }
-.trend-brand        { font-size: 0.75rem; color: #60a5fa; margin-top: 3px; }
+.trend-sneaker-name { font-size: 1.55rem; font-weight: 700; color: #fff; }
+.trend-brand        { font-size: 1.15rem; font-weight: 600; color: #fff; margin-top: 5px; }
 
 .trend-badge {
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
+    padding: 6px 14px;
     border-radius: 20px;
-    font-size: 0.78rem;
+    font-size: 0.95rem;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -38,8 +50,8 @@
     margin-bottom: 16px;
 }
 
-.trend-stat-label { font-size: 0.68rem; color: #8891aa; margin-bottom: 4px; }
-.trend-stat-value { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.trend-stat-label { font-size: 1.15rem; font-weight: 600; color: #fff; margin-bottom: 6px; }
+.trend-stat-value { font-size: 1.4rem;  font-weight: 700; color: #fff; }
 .trend-stat-value.high  { color: #22c55e; }
 .trend-stat-value.low   { color: #ef4444; }
 .trend-stat-value.sales { color: #60a5fa; }
